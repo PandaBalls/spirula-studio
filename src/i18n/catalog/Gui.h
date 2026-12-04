@@ -11628,6 +11628,21 @@ SS_MSG(artwork_banner,
     RU("Баннер"),
     TR("Afiş"));
 
+SS_MSG(artwork_panda,
+    EN("Panda"),
+    JA("パンダ"),
+    ZH_HANS("熊猫"),
+    ZH_HANT("熊貓"),
+    KO("판다"),
+    DE("Panda"),
+    FR("Panda"),
+    ES("Panda"),
+    PT("Panda"),
+    IT("Panda"),
+    NL("Panda"),
+    RU("Панда"),
+    TR("Panda"));
+
 SS_MSG(artwork_rainbow,
     EN("Rainbow"),
     JA("レインボー"),

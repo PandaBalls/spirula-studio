@@ -36,7 +36,8 @@ const struct {
     const char* id;
     const spirula::i18n::Msg* name;
 } kNames[] = {
-    {"rainbow", &msg::artwork_rainbow},   {"pearls", &msg::artwork_pearls},
+    {"rainbow", &msg::artwork_rainbow},   {"panda", &msg::artwork_panda},
+    {"pearls", &msg::artwork_pearls},
     {"quilling", &msg::artwork_quilling}, {"stairwell", &msg::artwork_stairwell},
     {"specimen", &msg::artwork_specimen}, {"paperweight", &msg::artwork_paperweight},
     {"abyss", &msg::artwork_abyss},       {"galaxy", &msg::artwork_galaxy},
@@ -141,7 +142,8 @@ int saved_artwork(const char* key) {
         while (!s.empty() && (s.back() == '\r' || s.back() == '\n')) s.pop_back();
         if (s.compare(0, want.size(), want) == 0) return artwork_index(s.substr(want.size()));
     }
-    return 0;
+    // Nothing saved yet: the design this build is made with.
+    return artwork_index("panda");
 }
 
 unsigned artwork_icon_texture(int i) {

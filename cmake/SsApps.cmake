@@ -310,6 +310,7 @@ if(SS_BUILD_GUI)
     # rendered by tools/make_icon.py --theme. Comment a line out to leave
     # that design out of the build.
     ss_embed_artwork(${CMAKE_BINARY_DIR}/app_generated/app_artwork.h
+        panda
         pearls
         quilling
         stairwell

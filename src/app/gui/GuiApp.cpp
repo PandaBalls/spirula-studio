@@ -260,6 +260,9 @@ void GuiApp::load_settings() {
     // Presets have a folder of their own; every other kind of pick starts at
     // the home directory until one of that kind has been made.
     _dialog_dirs["preset"] = preset_dir(PresetKind::Train);
+    // The design this build is made with, until gui.conf says otherwise.
+    appearance().icon = artwork_index("panda");
+    appearance().banner = artwork_index("panda");
 
     std::string saved_lang;
     std::ifstream f(settings_path());
