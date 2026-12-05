@@ -29,6 +29,8 @@ struct Scene {
     std::vector<float> cs_matrix;
     uint64_t cs_gen = 1;
     bool has_bg_sh = false;
+    // Overrides every background below with none.
+    bool bg_off = false;
     // A flat fill, in working space, that outranks the sky while it is set.
     bool has_bg_color = false;
     float bg_color[3] = {0.0f, 0.0f, 0.0f};
@@ -346,6 +348,10 @@ void engine_scene_set_background_heading(int slot, float degrees) {
     s.bg_image_heading = degrees;
 }
 
+void engine_scene_set_background_off(int slot, bool off) {
+    at(slot).bg_off = off;
+}
+
 
 namespace {
 
@@ -420,7 +426,14 @@ void engine_scene_activate(int slot) {
         g_cs_gen = s.cs_gen;
     }
     auto& bg = engine().background;
-    if (s.has_bg_image && s.bg_image.size() > 0) {
+    if (s.bg_off) {
+        bg.enabled = false;
+        bg.mode = EngineBackground::Mode::None;
+        bg.suppress = BackgroundSuppression::None;
+        bg.sh_coeffs = DeviceVector<float3>{};
+        bg.sv_params = DeviceVector<float>{};
+        bg.image = DeviceVector<float>{};
+    } else if (s.has_bg_image && s.bg_image.size() > 0) {
         bg.mode = EngineBackground::Mode::Image;
         bg.suppress = BackgroundSuppression::None;
         bg.enabled = true;

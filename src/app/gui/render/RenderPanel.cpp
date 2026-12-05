@@ -341,7 +341,54 @@ void RenderSession::draw_overwrite_popup() {
     ImGui::EndPopup();
 }
 
+// The viewport's own background, while the project asks for it: copied in
+// whenever the viewport's changes, so the panel's own fields follow.
+void RenderSession::sync_viewport_background() {
+    if (!_project.background_from_viewport || !_panel) {
+        _vp_bg_sig.clear();
+        // Leaving the viewport's background puts the project's own back.
+        if (_bg_saved) {
+            const std::string before = _project.background_image;
+            _project.backdrop = _saved_backdrop;
+            for (int k = 0; k < 3; k++) _project.background[k] = _saved_bg[k];
+            _project.background_image = _saved_bg_image;
+            _project.background_heading = _saved_bg_heading;
+            _bg_saved = false;
+            if (_project.background_image != before) _frames.reload_image();
+            project_changed();
+        }
+        return;
+    }
+    if (!_bg_saved) {
+        _saved_backdrop = _project.backdrop;
+        for (int k = 0; k < 3; k++) _saved_bg[k] = _project.background[k];
+        _saved_bg_image = _project.background_image;
+        _saved_bg_heading = _project.background_heading;
+        _bg_saved = true;
+    }
+    const int mode = _panel->background_mode();
+    const float* c = _panel->background_colour();
+    char head[80];
+    std::snprintf(head, sizeof head, "%d %.4f %.4f %.4f %.1f", mode, c[0], c[1], c[2],
+                  _panel->background_heading());
+    const std::string key = std::string(head) + '|' + _panel->background_image();
+    if (key == _vp_bg_sig) return;
+    _vp_bg_sig = key;
+    const std::string before = _project.background_image;
+    if (mode == 1) {
+        _project.backdrop = (int)Backdrop::Colour;
+        for (int k = 0; k < 3; k++) _project.background[k] = c[k];
+    } else {
+        _project.backdrop = (int)Backdrop::Sky;
+        _project.background_image = mode == 2 ? _panel->background_image() : std::string();
+        _project.background_heading = _panel->background_heading();
+    }
+    if (_project.background_image != before) _frames.reload_image();
+    project_changed();
+}
+
 void RenderSession::draw_panel() {
+    sync_viewport_background();
     if (!_panel) return;
     draw_overwrite_popup();
     {
@@ -1065,6 +1112,13 @@ void RenderSession::draw_effects_section(float full) {
         }
     }
     ui::Text(msg::background);
+    // The viewport's own background, live, instead of the fields below.
+    if (_panel && ui::Checkbox(msg::background_from_viewport,
+                               &_project.background_from_viewport))
+        project_changed();
+    if (_panel) ui::help_on_hover(msg::background_from_viewport_help);
+    const bool from_viewport = _project.background_from_viewport && _panel != nullptr;
+    if (from_viewport) ImGui::BeginDisabled();
     const bool sky_backdrop = _project.backdrop == (int)Backdrop::Sky;
     const std::string& img = _project.background_image;
     const std::string img_error = sky_backdrop && !img.empty() ? _frames.image_error(img) : "";
@@ -1130,6 +1184,7 @@ void RenderSession::draw_effects_section(float full) {
         }
         ui::help_on_hover(msg::image_heading_help);
     }
+    if (from_viewport) ImGui::EndDisabled();
 
     // The models, and how each is drawn.
     ui::SeparatorText(msg::sec_models);
