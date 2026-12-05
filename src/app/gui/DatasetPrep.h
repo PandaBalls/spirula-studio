@@ -11,6 +11,7 @@
 #include "app/FrameMask.h"
 #include "app/FramePick.h"
 #include "app/Pano360.h"
+#include "app/Pano360Probe.h"
 #include "app/gui/FilmReel.h"
 #include "app/gui/PrepProgress.h"
 #include "data/ImageColors.h"
@@ -161,10 +162,11 @@ struct PrepInput {
     // The camera folders found under this input, when it arrived with more
     // than one. Empty means the lens above describes all of it.
     std::vector<SubCamera> subcameras;
-    // The 360 packing this file was found to carry, when it carries one: two
-    // EAC tracks that the job's `pano` plan turns into ordinary views. Detected
-    // rather than asked for, so a capture that is not one cannot be warped.
+    // The 360 packing this file is read as, if any. Detected, so a capture
+    // that is not one cannot be warped; where its tags fit both packings, the
+    // job's `pano.read` picks one of the probe's two.
     app::Pano360Layout pano360;
+    app::Pano360Fit pano360_fit;   // app::Pano360Probe's
     // Set instead when the file says it IS a 360 packing this build cannot
     // place, for the line that says its tracks are being left as they are.
     bool pano360_unsupported = false;
@@ -666,16 +668,13 @@ bool ffmpeg_extract_frames(const std::string& ffmpeg_exe, const std::string& vid
                            const std::atomic<bool>& cancel,
                            const FfmpegStillOpts& opts = {});
 
-// The 360 packing a video carries, asked of the built-in demuxer where there is
-// one and of ffmpeg otherwise, so the answer does not depend on the decode path
-// the run will take. `unsupported`: app::pano360_unsupported.
-struct Pano360Probe {
-    app::Pano360Layout layout;
-    bool unsupported = false;
-};
+// The 360 packing a video carries (app/Pano360Probe.h). `builtin` lets its
+// frames be decoded in process where a MAX 2's tags fit both packings.
+using Pano360Probe = app::Pano360Probe;
 Pano360Probe probe_pano360(const std::string& ffmpeg_exe,
                            const std::string& path,
-                           const std::atomic<bool>& cancel);
+                           const std::atomic<bool>& cancel,
+                           const app::Pano360BuiltinGate& builtin = {});
 
 // How many video tracks a file carries (0 when it cannot be read).
 int probe_video_tracks(const std::string& ffmpeg_exe, const std::string& path,

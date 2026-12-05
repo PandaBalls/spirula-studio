@@ -32,8 +32,9 @@ PrepInput make_source(const std::string& path, bool use_found_masks);
 
 // What only a probe can answer: the 360 packing a file carries and how many
 // lens tracks it holds. Asked once per input -- an input already probed costs
-// nothing.
-void probe_sources(std::vector<PrepInput>& sources, const std::string& ffmpeg_exe);
+// nothing. `builtin`: probe_pano360's.
+void probe_sources(std::vector<PrepInput>& sources, const std::string& ffmpeg_exe,
+                   const app::Pano360BuiltinGate& builtin = {});
 
 // The sub-folder under images/ each input's frames go into. A lone input keeps
 // images/ itself, which is the layout a one-video dataset has always had.
@@ -57,6 +58,12 @@ std::string default_workspace(const std::vector<PrepInput>& sources);
 bool workspace_named_by(const std::vector<PrepInput>& sources, const std::string& ws);
 
 bool any_pano360(const std::vector<PrepInput>& sources);
+// An input the probe could place a 360 packing on, read as one or not.
+bool any_pano360_fit(const std::vector<PrepInput>& sources);
+// Each such input's `pano360` as `pano.read` picks it; true when one changed.
+bool apply_pano_read(std::vector<PrepInput>& sources, const app::Pano360Options& pano);
+// One `pano.read` asks for a cube map its tracks are too narrow to hold.
+bool pano_read_unfit(const std::vector<PrepInput>& sources, const app::Pano360Options& pano);
 // `fallback` is the dataset-wide model, as camera_group_models takes it.
 bool any_fisheye_or_pano_lens(const std::vector<PrepInput>& sources,
                               const std::string& fallback);
