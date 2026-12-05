@@ -169,6 +169,13 @@ public:
     // over once: true with `hit` false means the ray found nothing.
     void request_pick(float u, float v);
     bool take_pick(float out[3], bool& hit);
+
+    // What the viewport fills the background with, so the render page can copy
+    // it: 0 the model's sky, 1 a flat fill, 2 an equirectangular picture.
+    int background_mode() const { return _bg_mode; }
+    const float* background_colour() const { return _bg_color; }
+    const std::string& background_image() const { return _bg_image; }
+    float background_heading() const { return _bg_heading; }
     // The placement under edit alone (see set_edit_transform), and the whole
     // model -> shared similarity.
     void edit_transform(float out[12]) const;

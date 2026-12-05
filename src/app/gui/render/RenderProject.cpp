@@ -561,6 +561,7 @@ std::string project_to_json(const RenderProject& p) {
     write_vec(w, "up", p.up, 3);
     write_vecf(w, "background", p.background, 3);
     w.field("backdrop", kBackdropNames[std::clamp(p.backdrop, 0, kNumBackdrops - 1)]);
+    if (p.background_from_viewport) w.field("background_from_viewport", true);
     if (!p.background_image.empty()) w.field("background_image", p.background_image);
     if (p.background_heading != 0.0f) w.field("background_heading", (double)p.background_heading);
     if (p.end > 0.0) w.key("end").raw(json_number_exact(p.end));
@@ -679,6 +680,7 @@ RenderProject project_from_json(const std::string& text) {
     const std::string backdrop = get_str(root, "backdrop");
     const bool black = p.background[0] == 0.0f && p.background[1] == 0.0f &&
                        p.background[2] == 0.0f;
+    p.background_from_viewport = get_bool(root, "background_from_viewport", false);
     p.backdrop = !backdrop.empty() ? name_index(kBackdropNames, backdrop, (int)Backdrop::Sky)
                  : black           ? (int)Backdrop::Sky
                                    : (int)Backdrop::Colour;

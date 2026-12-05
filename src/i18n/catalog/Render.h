@@ -2422,6 +2422,27 @@ SS_MSG(background_image,
     RU("Изображение"),
     TR("Görüntü"));
 
+SS_MSG(background_from_viewport,
+    EN("From the viewport"), JA("ビューポートから"),
+    ZH_HANS("取自视窗"), ZH_HANT("取自視窗"),
+    KO("뷰포트에서"), DE("Aus dem Viewport"), FR("Depuis la vue"),
+    ES("Desde el visor"), PT("Da viewport"), IT("Dalla vista"), NL("Uit de viewport"),
+    RU("Из окна просмотра"),
+    TR("Görünümden"));
+SS_MSG(background_from_viewport_help,
+    EN("Copies the viewport's own background into this shot."),
+    JA("ビューポートの背景をこのカットに複写します。"),
+    ZH_HANS("把视窗里的背景复制到这个镜头。"),
+    ZH_HANT("把視窗裡的背景複製到這個長鏡頭。"),
+    KO("뷰포트의 배경을 이 장면으로 복사합니다."),
+    DE("Kopiert den Hintergrund des Viewports in diese Aufnahme."),
+    FR("Copie l'arrière-plan de la vue dans cette prise."),
+    ES("Copia el fondo del visor en esta toma."),
+    PT("Copia o fundo do viewport para esta tomada."),
+    IT("Copia lo sfondo della vista in questa ripresa."),
+    NL("Kopieert de achtergrond van de viewport naar deze opname."),
+    RU("Копирует фон окна просмотра в этот кадр."),
+    TR("Görünümün arka planını bu çekime kopyalar."));
 SS_MSG(background_help,
     EN("Behind the models: the sky the model was trained with, a flat colour, "
        "or an image."),

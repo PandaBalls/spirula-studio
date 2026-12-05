@@ -795,6 +795,10 @@ void engine_scene_set_background_color(int slot, const float rgb[3]);
 void engine_scene_set_background_image(int slot, const float* rgb, int w, int h);
 // How far the picture is turned about the scene's +Z, in degrees.
 void engine_scene_set_background_heading(int slot, float degrees);
+// Nothing behind the splats at all, for a frame the caller blends itself over
+// its own backdrop: the scene's sky would otherwise arrive twice. Off restores
+// whatever else the slot carries.
+void engine_scene_set_background_off(int slot, bool off);
 
 // Overwrite one attribute array of a loaded slot in place, at the shape
 // engine_scene_set_data_3dgs uploaded it with. `field` names one of means /

@@ -220,6 +220,8 @@ struct RenderProject {
     Fade fade_in, fade_out;
     float background[3] = {0, 0, 0};
     int backdrop = (int)Backdrop::Sky;
+    // Take the viewport's own background instead of the fields below.
+    bool background_from_viewport = false;
     std::string background_image;       // equirectangular; empty: the models' skies
     // The panorama's own axis convention: 0 is +Y up, what a Spirula sky image
     // (background.webp) is written in; 1 is +Z up, an ordinary lat-long.

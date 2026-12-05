@@ -77,6 +77,17 @@ bool load_equirect(const std::string& path, std::vector<float>& rgb, int& w, int
 // whatever the scene carries (a shot, a pick).
 static void apply_background(int slot, const ViewRequest& q) {
     if (q.bg_mode < 0) return;
+    // A caller that blends the frame over a backdrop of its own needs the
+    // splats alone: an engine background would be counted twice.
+    engine_scene_set_background_off(slot, q.bg_mode == 3);
+    if (q.bg_mode == 3) {
+        if (!g_bg_uploaded.empty()) {
+            engine_scene_set_background_image(slot, nullptr, 0, 0);
+            g_bg_uploaded.clear();
+            g_bg_slot = -1;
+        }
+        return;
+    }
     if (q.bg_mode == 2) {
         if (q.bg_image != g_bg_path && q.bg_image != g_bg_failed) {
             g_bg_path = q.bg_image;

@@ -200,6 +200,15 @@ private:
     std::string source_name(int i) const;
     void draw_history_section(float full);
     void update_key_from_view(int index);
+    // Copies the viewport's background in while a project asks for it.
+    void sync_viewport_background();
+    std::string _vp_bg_sig;
+    // The project's own backdrop, kept while the viewport's stands in for it.
+    bool _bg_saved = false;
+    int _saved_backdrop = 0;
+    float _saved_bg[3] = {0.0f, 0.0f, 0.0f};
+    std::string _saved_bg_image;
+    float _saved_bg_heading = 0.0f;
     void aim_ahead(Keyframe& k);
     void look_through(double time);
     // `fit`: the keys left move to keep the path as it was.
