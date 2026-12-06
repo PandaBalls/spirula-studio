@@ -90,6 +90,7 @@ list(APPEND SS_TOOL_SOURCES
      ${SS_SRC}/app/CubeLut.cpp
      ${SS_SRC}/app/LogLuts.cpp
      ${SS_SRC}/app/FrameMask.cpp
+     ${SS_SRC}/app/SphereLenses.cpp
      ${SS_SRC}/app/FrameMaskSvg.cpp
      ${SS_SRC}/app/FrameLook.cpp
      ${SS_SRC}/app/FrameMotion.cpp
@@ -441,6 +442,7 @@ if(SS_SEPARATE_TOOLS)
         set(_sam_src ${SS_SRC}/app/cli/sam_main.cpp ${SS_SRC}/app/CubeLut.cpp
                      ${SS_SRC}/app/LogLuts.cpp
                      ${SS_SRC}/app/FrameMask.cpp
+                     ${SS_SRC}/app/SphereLenses.cpp
                      ${SS_SRC}/app/FrameMaskSvg.cpp
                      ${SS_SRC}/app/FrameLook.cpp ${SS_SRC}/app/FrameMotion.cpp
                      ${SS_SRC}/app/FrameSharpness.cpp ${SS_SRC}/app/Pano360.cpp
@@ -610,7 +612,8 @@ add_executable(packed_lens_test
 ss_configure_app(packed_lens_test)
 
 # A GoPro .360's packing: shapes, tags, and the frames that settle a MAX 2.
-add_executable(pano360_test ${SS_SRC}/app/tests/pano360_test.cpp ${SS_SRC}/app/Pano360.cpp)
+add_executable(pano360_test ${SS_SRC}/app/tests/pano360_test.cpp ${SS_SRC}/app/Pano360.cpp
+               ${SS_SRC}/app/SphereLenses.cpp)
 ss_configure_app(pano360_test)
 add_test(NAME pano360_test COMMAND pano360_test)
 set_tests_properties(pano360_test PROPERTIES LABELS "cpu;headless" TIMEOUT 60)
@@ -645,6 +648,7 @@ ss_configure_app(system_recorder_test)
 add_executable(frame_mask_test
     ${SS_SRC}/app/tests/frame_mask_test.cpp
     ${SS_SRC}/app/FrameMask.cpp
+    ${SS_SRC}/app/SphereLenses.cpp
     ${SS_SRC}/app/FrameMaskSvg.cpp
     ${SS_SRC}/app/FrameLook.cpp)
 ss_configure_app(frame_mask_test)
@@ -774,6 +778,7 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/Automation.cpp
         ${SS_SRC}/app/AppPaths.cpp
         ${SS_SRC}/app/FrameMask.cpp
+        ${SS_SRC}/app/SphereLenses.cpp
         ${SS_SRC}/app/FrameMaskSvg.cpp
         ${SS_SRC}/app/FrameLook.cpp
         ${SS_SRC}/app/gui/HeifPhoto.cpp)
@@ -788,6 +793,7 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/PresetFile.cpp
         ${SS_SRC}/app/AppPaths.cpp
         ${SS_SRC}/app/FrameMask.cpp
+        ${SS_SRC}/app/SphereLenses.cpp
         ${SS_SRC}/app/FrameMaskSvg.cpp
         ${SS_SRC}/app/FrameLook.cpp)
     ss_configure_app(stencil_edit_test)
@@ -796,6 +802,7 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/tests/stencil_rows_test.cpp
         ${SS_SRC}/app/gui/StencilRows.cpp
         ${SS_SRC}/app/FrameMask.cpp
+        ${SS_SRC}/app/SphereLenses.cpp
         ${SS_SRC}/app/FrameMaskSvg.cpp
         ${SS_SRC}/app/FrameLook.cpp)
     ss_configure_app(stencil_rows_test)
@@ -813,6 +820,7 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/edit/SelectShape.cpp
         ${SS_SRC}/app/gui/edit/Selection.cpp
         ${SS_SRC}/app/FrameMask.cpp
+        ${SS_SRC}/app/SphereLenses.cpp
         ${SS_SRC}/app/FrameMaskSvg.cpp
         ${SS_SRC}/app/FrameLook.cpp
         ${SS_SRC}/app/gui/mask/Livewire.cpp
@@ -844,6 +852,7 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/DatasetRecord.cpp
         ${SS_SRC}/app/gui/mask/MaskLayer.cpp
         ${SS_SRC}/app/FrameMask.cpp
+        ${SS_SRC}/app/SphereLenses.cpp
         ${SS_SRC}/app/FrameMaskSvg.cpp
         ${SS_SRC}/app/FrameLook.cpp
         ${SS_SRC}/app/FrameMotion.cpp
@@ -896,6 +905,7 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/ProgressClock.cpp
         ${SS_SRC}/app/gui/mask/MaskLayer.cpp
         ${SS_SRC}/app/FrameMask.cpp
+        ${SS_SRC}/app/SphereLenses.cpp
         ${SS_SRC}/app/FrameMaskSvg.cpp
         ${SS_SRC}/app/FrameLook.cpp
         ${SS_SRC}/app/FrameMotion.cpp
