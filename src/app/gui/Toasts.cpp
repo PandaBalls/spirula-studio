@@ -81,11 +81,12 @@ void Toasts::draw(ImVec2 corner) {
         // The text and its mark sit in one box with equal air on all sides;
         // a fitted note carries a smaller mark, so the box stays short.
         const float pad = px(kSpaceM);
-        // A fitted note's mark fits inside its text's line, so the air above
-        // and below the line is the same.
+        // A fitted note's mark is the height of its line, centred in the box;
+        // a job note keeps the larger mark pinned to the box's corner.
         const float line = ImGui::GetTextLineHeight();
-        const float badge = n.mark ? std::round(n.fit ? line : line * 1.35f) : 0.0f;
-        const float gap = n.mark ? px(kSpaceS) : 0.0f;
+        const float fs = ImGui::GetFontSize();
+        const float badge = n.mark ? (n.fit ? std::round(line) : std::round(fs * 1.9f)) : 0.0f;
+        const float gap = n.mark ? (n.fit ? px(kSpaceS) : px(kSpaceM)) : 0.0f;
         // The title is drawn bold, so it is measured bold.
         ui::PushBold();
         const float title_w = ImGui::CalcTextSize(n.title.c_str()).x;
@@ -138,13 +139,13 @@ void Toasts::draw(ImVec2 corner) {
             if (!n.detail.empty())
                 ui::TextDisabledRaw(elide_middle(n.detail, text_w).c_str());
             ImGui::EndGroup();
-            const float body_h = ImGui::GetItemRectSize().y;
+            const float body_h = n.fit ? ImGui::GetItemRectSize().y
+                                       : std::max(badge, ImGui::GetItemRectSize().y);
             if (n.mark) {
-                // Level with the buttons in the corner, so the top row reads as
-                // one line; a note without them centres on its text instead.
-                const float mark_y = n.dismiss ? p.y - px(4.0f) + 0.5f * close
-                                               : p.y + 0.5f * body_h;
-                const ImVec2 c(p.x + 0.5f * badge, mark_y);
+                // A fitted note centres on its one line; a job note sits in the
+                // box's corner, as it always has.
+                const ImVec2 c(p.x + 0.5f * badge,
+                               n.fit ? p.y + 0.5f * line : p.y + 0.5f * badge);
                 dl->AddCircleFilled(c, 0.5f * badge, ImGui::GetColorU32(fade(tint, 0.16f)));
                 const float is = std::round(badge * 0.55f);
                 draw_icon(dl, n.glyph, ImVec2(c.x - 0.5f * is, c.y - 0.5f * is), is,
