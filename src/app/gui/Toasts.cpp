@@ -44,6 +44,9 @@ void Toasts::push(Kind kind, std::string title, std::string detail, std::functio
     n.id = _next++;
     n.kind = kind;
     n.title = std::move(title);
+    if (opt.caps)
+        for (char& c : n.title)
+            if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
     n.detail = std::move(detail);
     n.when = clock_now();
     n.open = std::move(open);
@@ -76,9 +79,12 @@ void Toasts::draw(ImVec2 corner) {
     for (auto it = _live.rbegin(); it != _live.rend(); ++it) {
         Note& n = *it;
         const float pad = n.fit ? px(kSpaceS) : px(kSpaceM);
+        // The title is drawn bold, so it is measured bold.
+        ui::PushBold();
+        const float title_w = ImGui::CalcTextSize(n.title.c_str()).x;
+        ImGui::PopFont();
         const float w = n.fit
-                            ? std::min(ImGui::CalcTextSize(n.title.c_str()).x + 2.0f * pad +
-                                           px(kSpaceXs),
+                            ? std::min(title_w + 2.0f * pad + px(kSpaceS),
                                        ImGui::GetMainViewport()->Size.x * 0.4f)
                             : std::min(n.width > 0.0f ? px(n.width) : px(380.0f),
                                        ImGui::GetMainViewport()->Size.x * 0.4f);
@@ -122,7 +128,9 @@ void Toasts::draw(ImVec2 corner) {
             const float text_w = ImGui::GetContentRegionAvail().x - x0 - close - folder - px(kSpaceXs);
             ImGui::SetCursorPosX(ImGui::GetCursorPosX() + x0);
             ImGui::BeginGroup();
-            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + text_w);
+            // A fitted note is as wide as its text; wrapping it would break a
+            // word at the margin.
+            ImGui::PushTextWrapPos(n.fit ? 0.0f : ImGui::GetCursorPosX() + text_w);
             ui::PushBold();
             ui::TextRaw(n.title);
             ImGui::PopFont();

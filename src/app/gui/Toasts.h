@@ -26,6 +26,7 @@ public:
         bool replace_previous = false;  // fade the last one instead of stacking
         bool dismiss = true;            // the close button
         bool fit = false;               // size the box to its text, tighter padding
+        bool caps = false;              // upper-case the title's Latin letters
         float width = 0.0f;             // 0: a job note's width
     };
     struct Note {
