@@ -42,7 +42,6 @@ void announce_nav_mode(int mode) {
         &msg::nav_turntable, &msg::nav_trackball, &msg::nav_first_person,
         &msg::nav_free_fly};
     Toasts::Options opt;
-    opt.mark = false;
     opt.seconds = 1.5;
     opt.remember = false;
     opt.replace_previous = true;

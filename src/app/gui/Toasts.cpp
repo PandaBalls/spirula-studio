@@ -78,13 +78,18 @@ void Toasts::draw(ImVec2 corner) {
     float y = corner.y;
     for (auto it = _live.rbegin(); it != _live.rend(); ++it) {
         Note& n = *it;
-        const float pad = n.fit ? px(kSpaceS) : px(kSpaceM);
+        // The text and its mark sit in one box with equal air on all sides;
+        // a fitted note carries a smaller mark, so the box stays short.
+        const float pad = px(kSpaceM);
+        const float fs = ImGui::GetFontSize();
+        const float badge = n.mark ? std::round(fs * (n.fit ? 1.3f : 1.9f)) : 0.0f;
+        const float gap = n.mark ? px(kSpaceS) : 0.0f;
         // The title is drawn bold, so it is measured bold.
         ui::PushBold();
         const float title_w = ImGui::CalcTextSize(n.title.c_str()).x;
         ImGui::PopFont();
         const float w = n.fit
-                            ? std::min(title_w + 2.0f * pad + px(kSpaceS),
+                            ? std::min(badge + gap + title_w + 2.0f * pad,
                                        ImGui::GetMainViewport()->Size.x * 0.4f)
                             : std::min(n.width > 0.0f ? px(n.width) : px(380.0f),
                                        ImGui::GetMainViewport()->Size.x * 0.4f);
@@ -113,15 +118,16 @@ void Toasts::draw(ImVec2 corner) {
         if (shown) {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 p = ImGui::GetCursorScreenPos();
-            const float badge = std::round(ImGui::GetFontSize() * 1.9f);
+            const float line = ImGui::GetTextLineHeight();
             float x0 = 0.0f;
             if (n.mark) {
-                const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * badge);
+                // Centred on the text's line, not on the box's corner.
+                const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * line);
                 dl->AddCircleFilled(c, 0.5f * badge, ImGui::GetColorU32(fade(tint, 0.16f)));
                 const float is = std::round(badge * 0.55f);
                 draw_icon(dl, n.glyph, ImVec2(c.x - 0.5f * is, c.y - 0.5f * is), is,
                           ImGui::GetColorU32(tint));
-                x0 = badge + px(kSpaceM);
+                x0 = badge + gap;
             }
             const float close = n.dismiss ? ImGui::GetFrameHeight() : 0.0f;
             const float folder = n.dismiss && !n.path.empty() ? close + px(kSpaceXs) : 0.0f;
