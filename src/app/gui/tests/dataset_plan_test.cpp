@@ -3,6 +3,7 @@
 // the way a run writes them.
 
 #include "app/LidarDataset.h"
+#include "app/gui/ColmapRunner.h"
 #include "app/gui/DatasetPlan.h"
 #include "app/gui/SfmRunner.h"
 #include "data/Json.h"
@@ -11,6 +12,7 @@
 #include "data/JsonWrite.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -428,10 +430,20 @@ int main() {
         std::string error;
         expect(snapshot_frame_sources(j.prep, error), "source identity: snapshot the video");
         build(w, j);
+        // A record from before the content hash was dropped still carries one.
+        StepRecord frames = read_dataset_record(w.string()).step(Step::Frames);
+        for (const StepField& f : StepFields(frames.fields))
+            if (f.key == "source_inventory")
+                frames.fields.push_back({"source_content", f.scope, std::string(64, '0')});
+        write_step_record(w.string(), Step::Frames, frames);
         expect(plan(j)[Step::Frames].act == Act::Reuse, "identified unchanged source reuses frames");
+        SfmJob panel = j;
+        panel.prep.source_identity.clear();
+        expect(plan(panel)[Step::Frames].act == Act::Reuse,
+               "the panel's own look at an unchanged source reuses frames");
         const auto stamp = fs::last_write_time(source);
         std::ofstream(source) << "y";
-        fs::last_write_time(source, stamp);
+        fs::last_write_time(source, stamp + std::chrono::seconds(1));
         expect(snapshot_frame_sources(j.prep, error), "source identity: snapshot replacement");
         PlanRequest keep;
         keep.keep_built = true;
@@ -439,7 +451,7 @@ int main() {
         expect(changed[Step::Frames].act == Act::Redo && !changed[Step::Frames].can_keep &&
                    changed.ask() && makes(changed[Step::Masks].act) &&
                    makes(changed[Step::Model].act),
-               "same-size same-time source replacement invalidates frames and their dependents");
+               "a replaced source invalidates frames and their dependents");
         PlanRequest redo;
         redo.redo_frames = true;
         expect(!plan(j, redo).ask(), "explicit extraction authorizes source invalidation");
@@ -668,6 +680,35 @@ int main() {
                    return x.key == "overlap" || x.key == "loop_closure";
                }) == 2,
                "... while sequential pairing records both");
+    }
+
+    // ---- "one shared camera" over several folders ------------------------------
+    {
+        auto mode_of = [](const SfmJob& j) {
+            for (const StepField& x : model_fields(j))
+                if (x.key == "camera_mode") return x.value;
+            return std::string();
+        };
+        SfmJob flights = made;
+        flights.camera_mode = 0;
+        PrepInput photos;
+        photos.path = "/captures/flights";
+        for (const char* rel : {"DJI_0101", "DJI_0106"}) {
+            SubCamera sc;
+            sc.rel = rel;
+            photos.subcameras.push_back(sc);
+        }
+        flights.prep.inputs = {photos};
+        expect(mode_of(flights) == "single", "flight folders keep one shared camera");
+        ColmapJob colmap;
+        colmap.camera_mode = 0;
+        std::string colmap_mode;
+        for (const StepField& x : model_fields(colmap, flights.prep))
+            if (x.key == "camera_mode") colmap_mode = x.value;
+        expect(colmap_mode == "1", "... COLMAP, with no EXIF groups, still one per folder");
+        SfmJob dual = made;
+        dual.camera_mode = 0;
+        expect(mode_of(dual) == "folder", "... a dual-lens file's lenses do not");
     }
 
     // ---- an option the panel edits off the table --------------------------------
@@ -941,21 +982,21 @@ int main() {
             StepRecorder again(ws.string(), read_dataset_record(ws.string()));
             again.begin(Step::Dense, dense_fields(j.dense), {"roma.ply"}); again.finish(Step::Dense);
         }
-        std::atomic<bool> verification_cancel{false};
-        auto verified = plan(j); verify_dense_reuse(verified,ws.string(),verification_cancel);
-        expect(verified[Step::Dense].act == Act::Reuse,"dense reuse verifies source contents without checking output hashes");
+        auto verified = plan(j); verify_dense_reuse(verified, ws.string());
+        expect(verified[Step::Dense].act == Act::Reuse,"dense reuse checks source stamps, not output hashes");
         { std::ofstream edited(ws / "dense" / "roma.ply", std::ios::app); edited << "external edit"; }
-        verified = plan(j); verify_dense_reuse(verified,ws.string(),verification_cancel);
+        verified = plan(j); verify_dense_reuse(verified, ws.string());
         expect(verified[Step::Dense].act == Act::Reuse,"external cloud edits with stale byte counts remain reusable");
         write_manifest(spirula::dense::reconstruction_revision - 1);
         expect(spirula::dense::artifact_complete(ws.string()) && plan(j)[Step::Dense].act == Act::Run,
                "an older reconstruction remains loadable but is regenerated by processing");
         write_manifest();
         const auto original_time = fs::last_write_time(source);
+        verified = plan(j);
         { std::ofstream changed(source,std::ios::binary | std::ios::trunc); changed << "y"; }
-        fs::last_write_time(source,original_time);
-        verified = plan(j); verify_dense_reuse(verified,ws.string(),verification_cancel);
-        expect(verified[Step::Dense].act == Act::Redo,"same-size same-time content edits reject dense reuse");
+        fs::last_write_time(source,original_time + std::chrono::seconds(1));
+        verify_dense_reuse(verified, ws.string());
+        expect(verified[Step::Dense].act == Act::Redo,"a source edited after planning rejects dense reuse");
         write_manifest();
         j.dense.config.matching_space = "source";
         expect(plan(j)[Step::Dense].act == Act::Redo, "source image matching invalidates dense output");
@@ -1519,6 +1560,17 @@ int main() {
         ph2.prep.inputs[0].lens_priors["@" + port.key()].focal = "3900";
         expect(!(model_fields(ph) == model_fields(ph2)),
                "a group's typed box is part of the model, read or not");
+
+        // Flights of one drone: every row keeps the factory focal, not every other one.
+        std::vector<LensRow> fl(3, pr[0]);
+        for (LensRow& row : fl) row.split = false;
+        const FactoryLookup one = [&](const PrepInput&, const LensRow&) { return &a; };
+        const std::vector<LensResolved> flr =
+            resolve_lens_rows(fl, ph.prep.inputs, first_lens_prior(ph), one, {});
+        expect(flr[0].focal.factory && flr[0].exact && flr[1].focal.shown == "^" &&
+                   flr[1].focal.factory && flr[1].exact && !flr[1].focal.exif &&
+                   flr[2].focal.factory && flr[2].exact && flr[2].focal_px == 1000.0,
+               "a factory focal shared with the row above is copied, not swapped for EXIF");
 
         // What is typed is part of the model; what is automatic is not.
         SfmJob g = video_job(ws), h = g;

@@ -788,19 +788,17 @@ void engine_scene_set_background_sh(int slot, int sh_degree,
 // `params` is [7 * cells] floats (core/SphericalVoronoi.h); null clears it.
 void engine_scene_set_background_sv(int slot, int cells, int version, TorchTensorView params,
                                    int transfer = 0, bool is_linear = false);
-// A flat fill over the scene's sky; `rgb` is display-referred sRGB, and null
-// hands the scene back to the sky it carries.
-void engine_scene_set_background_color(int slot, const float rgb[3]);
-// An equirectangular picture over the scene's sky: `rgb` is display-referred
-// sRGB, 3 floats a texel, row-major, twice as wide as it is tall; null clears
-// it. +Z is up and +X sits at the middle column.
-void engine_scene_set_background_image(int slot, const float* rgb, int w, int h);
-// How far the picture is turned about the scene's +Z, in degrees.
-void engine_scene_set_background_heading(int slot, float degrees);
-// Nothing behind the splats at all, for a frame the caller blends itself over
-// its own backdrop: the scene's sky would otherwise arrive twice. Off restores
-// whatever else the slot carries.
-void engine_scene_set_background_off(int slot, bool off);
+// An equirectangular picture a viewer can show in the slot's sky
+// (engine_scene_bind_fill): RGBA8 display sRGB, row 0 the zenith, named by a
+// non-zero `key`. Null frees it.
+void engine_scene_set_background_image(int slot, const uint32_t* rgba, int w, int h,
+                                       uint64_t key);
+// The key of the picture the slot holds, 0 for none.
+uint64_t engine_scene_background_image_key(int slot);
+// After engine_scene_activate, for this render only: 1 `rgb` (display sRGB),
+// 2 the slot's picture with `rot` (row-major) into its frame, 3 nothing.
+// Else the slot's own sky.
+void engine_scene_bind_fill(int slot, int mode, const float rgb[3], const float rot[9]);
 
 // Overwrite one attribute array of a loaded slot in place, at the shape
 // engine_scene_set_data_3dgs uploaded it with. `field` names one of means /

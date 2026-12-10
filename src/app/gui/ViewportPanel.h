@@ -171,12 +171,12 @@ public:
     // over once: true with `hit` false means the ray found nothing.
     void request_pick(float u, float v);
     bool take_pick(float out[3], bool& hit);
-
-    // What the viewport fills the background with, so the render page can copy
+    // What this panel fills the background with, so the render page can copy
     // it: 0 the model's sky, 1 a flat fill, 2 an equirectangular picture.
     int background_mode() const { return _bg_mode; }
     const float* background_colour() const { return _bg_color; }
     const std::string& background_image() const { return _bg_image; }
+    int background_axes() const { return _bg_axes; }
     float background_heading() const { return _bg_heading; }
     // The placement under edit alone (see set_edit_transform), and the whole
     // model -> shared similarity.
@@ -353,6 +353,7 @@ private:
     void model_point(const float shared[3], float out[3]) const;
     void shared_point(const float model[3], float out[3]) const;
     void build_request(ViewRequest& q, int W, int H) const;
+    void background_request(ViewRequest& q) const;
     void view_matrix(float out[16]) const;   // row-major world-to-view
     void upload(const ViewResult& res);
     void draw_controls(bool engine, const ImVec2& avail);
@@ -519,13 +520,19 @@ private:
     std::shared_ptr<const spirula::RegionOverlay> _roi_engine, _roi_preview;
     std::shared_ptr<const std::vector<uint8_t>> _roi_points_inside;
     bool _show_grid = false;         // axes + ground-plane grid overlay
-    // What shows behind the splats: 0 the model's sky, 1 a flat fill, 2 an
-    // equirectangular picture.
+    // What a scene viewer shows behind the splats: 0 the model's sky, 1 a
+    // flat fill, 2 an equirectangular picture, held only while shown.
     int _bg_mode = 0;
     float _bg_color[3] = {0.12f, 0.12f, 0.13f};
     std::string _bg_image;
-    float _bg_heading = 0.0f;   // degrees about the picture's pole
+    std::string _bg_error;   // why _bg_image did not load
+    std::shared_ptr<const ViewerBackgroundPicture> _bg_picture;
+    float _bg_heading = 0.0f;   // degrees about the viewport's up
+    int _bg_axes = -1;          // gui::render::PanoramaAxes; -1: what the file names
+    int _bg_named_axes = 0;     // what it names
     FileDialog _bg_dialog;
+    void load_background_picture();
+    bool background_options() const { return _mode == Mode::Engine && _scene_options; }
     float _frustum_scale = 1.0f;     // camera-frustum size multiplier
     float _point_px = 2.0f;          // preview cloud's point size, pixels across
     // 0 = auto (see render_scale), 1 = 50%, 2 = 75%, 3 = 100%

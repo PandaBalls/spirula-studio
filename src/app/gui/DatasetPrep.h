@@ -345,8 +345,8 @@ struct PrepJob {
     // Drawn areas for a laser scan's photographs, by scan file: given to the
     // inputs they become (add_scan_photo_inputs) and recorded under the scan.
     std::map<std::string, app::FrameStencil> scan_stencils;
-    // Frozen by the runner before planning; empty in the panel's cheap preview.
-    std::vector<std::string> source_content;
+    // Each input's frame_source_identity, frozen by the runner before planning.
+    std::vector<std::string> source_identity;
     std::string workspace;           // output dataset dir (created)
     bool resume = true;              // reuse what a previous run completed
     // Steps a re-run is redoing rather than reusing: their output is thrown
@@ -478,8 +478,9 @@ inline app::Pano360Options input_pano(const PrepJob& job, const PrepInput& in) {
     return input_pano(job.pano, in);
 }
 
-// Empty on an unreadable/changing source. Includes photo inventory and LUT bytes.
-std::string frame_source_identity(const PrepJob& job, const PrepInput& in, bool content);
+// Relative names, sizes and modification times of an input's files, its
+// file-backed LUT included. Empty when a source cannot be listed or read.
+std::string frame_source_identity(const PrepJob& job, const PrepInput& in);
 bool snapshot_frame_sources(PrepJob& job, std::string& error);
 
 // The rate a row is actually extracted at (0 = every frame). A row's 0 means
@@ -625,6 +626,9 @@ struct PrepResult {
     // images/ came out holding one sub-folder per camera -- several inputs, or
     // a multi-track video -- so intrinsics must not be shared across them.
     bool per_folder_cameras = false;
+    // Of those, a file's own lenses, which differ however alike they look; the
+    // built-in engine shares the rest by lens, size and EXIF (CameraSetup.h).
+    bool lens_folders = false;
     // The frames were extracted again over ones already there, so anything a
     // reconstruction left describes pictures that are no longer in images/.
     bool frames_rebuilt = false;
@@ -771,8 +775,8 @@ inline std::vector<std::string> lens_dirs(const PrepJob& job, const PrepInput& i
 std::vector<std::string> stencil_cameras(const PrepJob& job, const PrepInput& in);
 
 // The frame sequences a `sequential` input is, as folders under images/: a
-// video's lens folders, or a photo folder -- one per top-level camera folder
-// when they nest (a/cam0, a/cam1, b), as a dataset made from several videos does.
+// video's lens folders, or one per camera folder of a photo folder, where a
+// rig's lenses, or cam0, cam1, ... under one top folder, are one (a/cam0 + a/cam1).
 std::vector<std::vector<std::string>> input_sequences(const PrepJob& job,
                                                       const PrepInput& in);
 

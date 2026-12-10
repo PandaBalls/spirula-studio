@@ -128,7 +128,7 @@ bool snap_slider(const char* id, float* v, float lo, float hi, float step,
                     }
                 }
             }
-            char text[32];
+            char text[64];
             std::snprintf(text, sizeof text, fmt, *v);
             const ImVec2 ts = ImGui::CalcTextSize(text);
             ImGui::GetWindowDrawList()->AddText(
@@ -352,6 +352,7 @@ void RenderSession::sync_viewport_background() {
             _project.backdrop = _saved_backdrop;
             for (int k = 0; k < 3; k++) _project.background[k] = _saved_bg[k];
             _project.background_image = _saved_bg_image;
+            _project.background_axes = _saved_bg_axes;
             _project.background_heading = _saved_bg_heading;
             _bg_saved = false;
             if (_project.background_image != before) _frames.reload_image();
@@ -363,14 +364,15 @@ void RenderSession::sync_viewport_background() {
         _saved_backdrop = _project.backdrop;
         for (int k = 0; k < 3; k++) _saved_bg[k] = _project.background[k];
         _saved_bg_image = _project.background_image;
+        _saved_bg_axes = _project.background_axes;
         _saved_bg_heading = _project.background_heading;
         _bg_saved = true;
     }
     const int mode = _panel->background_mode();
     const float* c = _panel->background_colour();
-    char head[80];
-    std::snprintf(head, sizeof head, "%d %.4f %.4f %.4f %.1f", mode, c[0], c[1], c[2],
-                  _panel->background_heading());
+    char head[96];
+    std::snprintf(head, sizeof head, "%d %.4f %.4f %.4f %d %.1f", mode, c[0], c[1], c[2],
+                  _panel->background_axes(), _panel->background_heading());
     const std::string key = std::string(head) + '|' + _panel->background_image();
     if (key == _vp_bg_sig) return;
     _vp_bg_sig = key;
@@ -381,6 +383,7 @@ void RenderSession::sync_viewport_background() {
     } else {
         _project.backdrop = (int)Backdrop::Sky;
         _project.background_image = mode == 2 ? _panel->background_image() : std::string();
+        _project.background_axes = mode == 2 ? _panel->background_axes() : -1;
         _project.background_heading = _panel->background_heading();
     }
     if (_project.background_image != before) _frames.reload_image();
@@ -1143,6 +1146,7 @@ void RenderSession::draw_effects_section(float full) {
             ImGui::SameLine();
             if (ui::IconButtonRaw("##bgclear", Icon::Close)) {
                 _project.background_image.clear();
+                _project.background_axes = -1;
                 project_changed();
             }
         }
@@ -1174,11 +1178,28 @@ void RenderSession::draw_effects_section(float full) {
         if (!img_error.empty()) ui::TextColoredWrappedRaw(kErr, line);
         else ui::TextDisabledWrappedRaw(line);
     }
-    // A panorama is read with this scene's own up axis, so only where its
-    // middle column points is left to the user.
+    // How the panorama's axes meet the model's (what the file names unless
+    // chosen), and where its middle column points.
     if (sky_backdrop && !img.empty() && img_error.empty()) {
+        namespace gmsg = spirula::i18n::msg::gui;
+        PanoramaAxes named = PanoramaAxes::YUpToZUp;
+        _frames.image_axes(img, named);
+        int axes = _project.background_axes >= 0 ? _project.background_axes : (int)named;
+        const std::initializer_list<ui::ComboChoice> choices = {
+            {gmsg::panorama_axes_y_to_z, gmsg::panorama_axes_y_to_z_help},
+            {gmsg::panorama_axes_z_to_y, gmsg::panorama_axes_z_to_y_help},
+            {gmsg::panorama_axes_unchanged, gmsg::panorama_axes_unchanged_help}};
+        ImGui::SetNextItemWidth(
+            ui::combo_fit_width(choices, 0.5f * ImGui::GetContentRegionAvail().x));
+        if (ui::ComboWithHelpRaw("##bgaxes", &axes, gmsg::panorama_axes_help, choices)) {
+            _project.background_axes = axes;
+            project_changed();
+        }
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+        const std::string fmt = format(gmsg::panorama_azimuth, {"%.0f\xc2\xb0"});
         float heading = _project.background_heading;
-        if (snap_slider("##bgheading", &heading, 0.0f, 360.0f, 45.0f, "%.0f\xc2\xb0")) {
+        if (snap_slider("##bgheading", &heading, 0.0f, 360.0f, 45.0f, fmt.c_str())) {
             _project.background_heading = heading;
             project_changed();
         }

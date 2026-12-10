@@ -39,16 +39,10 @@ for A/B testing):
   `atomic_add_f32` is compiled twice by `shaders/spirv_tool.cpp`: the base
   blob uses a CAS-loop emulation (Intel ANV), and a
   `.atomicadd`-suffixed blob uses native `OpAtomicFAddEXT`; the pipeline
-  layer picks per device at module load (no in-shader branch). Unlike
-  VkSplat, both variants are always built. In Windows builds the CAS-loop
-  blob has a second shape behind the spec constant `kXchgFloatAdd` (ID 1000,
-  clear of every kernel's own 0..n-1): an add built from two float atomic
-  exchanges. Its float atomics are in the module whether the constant takes
-  them or not, so every device loading a CAS-loop blob there enables
-  `shaderBufferFloat32Atomics` where it has it; elsewhere the path is not
-  compiled, since SPIRV-Cross emits it as `atomic_float`, which MSL lacks
-  before 3.0. The pipeline layer sets the constant only on AMD's Windows
-  driver without native fp32 add (`amd_windows_emulated_fadd`,
+  layer picks a blob at pipeline creation. Windows builds add a separate
+  `.xchg` blob that implements add with two float atomic exchanges. The
+  device enables `shaderBufferFloat32Atomics` for that variant on AMD's
+  Windows driver without native fp32 add (`amd_windows_emulated_fadd`,
   `VulkanContext.cpp`); such a device without the exchange either is what
   still reports `backend::DeviceIssue::AmdWindowsFloatAtomics`. That driver drops the
   index of an indexed float pointer once it is reinterpreted as `uint*`
@@ -62,6 +56,8 @@ for A/B testing):
   compiler in amdvlk64.dll, and the gindex_t loads index before they cast,
   the shape the float CAS was miscompiled in.
   On an RDNA4 R9700 (driver 26.10.44) the plain CAS blobs run correctly.
+  Where native add exists, the entries in `FloatAddChoice.cpp` keep both
+  blobs and choose per launch from measured GPU time (docs/backends.md).
 - `shaderInt64` — 64-bit sort keys, morton codes, large-buffer indexing.
   Entries in an int64_compat-including source get a `.noint64` variant
   compiled with `-DSS_EMULATE_INT64` (`backend/vulkan/shaders/int64_compat.slang`),
@@ -287,6 +283,33 @@ CMake locates slangc in PATH / `-DSS_SLANGC=`, checks
 mismatch downloads + extracts the pinned GitHub release into the build tree
 (platform-detected archive; verified again after extraction).
 
+### spirv_tool modes
+
+- `discover -I <dir>... <source.slang>...` scans the compute shaders and
+  prints one blob per line: `<name>\t<source>\t<entry>\t<defines>\t<dep>...`.
+  `<defines>` is space-separated (`-` when empty). The deps, the source's
+  transitive `#include` closure, are one tab-separated field each, so source
+  paths may contain spaces. `SpirvShaders.cmake` turns each line into its own
+  slangc custom command.
+- `embed <out.cpp> --list <listfile>` reads the compiled blobs named in
+  `<listfile>`, drops the `.noint64` variants whose base does not declare the
+  Int64 capability, verifies no capability leaks, and emits the TU consumed by
+  `VulkanPipelines.cpp`.
+- `embed --nn <tag> ...` does the same for a library of the inference layer
+  (`cmake/SsNn.cmake`). It emits a blob table named after `<tag>`, which the
+  owning library hands to the registry `nn/vk/EmbeddedSpirv.h` declares, so
+  `src/nn/`, `src/sam/` and `src/video/` share one pipeline cache with
+  distinct symbols.
+- `embed --sfm ...` does the same for the SfM module (`cmake/SsSfm.cmake`).
+  Its blobs are whole-module compiles with no feature variants, so the variant
+  gate and the capability audit are skipped; the TU is the one
+  `sfm/vk/EmbeddedSpirv.h` declares.
+- `nocontract <in.spv> <out.spv>` decorates every float arithmetic result with
+  NoContraction. slangc does not emit it, and drivers that contract or reorder
+  float expressions break the error-free transforms of the SfM bundle
+  adjuster's emulated double-float type. Used only by the SfM `df` blobs; see
+  `src/sfm/ba/README.md`.
+
 ## Slang compiler notes (2026-07: pinned 2026.12.0.1 for SPIR-V)
 
 The Vulkan backend pins `SS_SLANG_VERSION = 2026.12.0.1` (root
@@ -374,7 +397,10 @@ every pipeline in it fails to create. So `(int*)(float* addr)` is out
 `(float3*)(float* p)`. `float3*` is worse than the cast: `packed_float3`
 pointer arithmetic hits the same bug with the pointer's own `ulong`, so
 `background_sh.slang` addresses SH coefficients as flat `float*` and calls
-the `float*` overloads.
+the `float*` overloads. The cast is kept on the address when the pointer is a
+function parameter, so macOS builds compile `atomic_add_f32`'s CAS loop
+`[noinline]` (`SS_CAS_FLOAT_ADD_CALL`; SPIRV-Cross still inlines it in MSL).
+The float-add selector loads those CAS blobs on Apple GPUs too.
 
 Beyond those, MoltenVK compiles every shader with Metal fast-math unless
 told not to. `VulkanContext::init()` turns it off through

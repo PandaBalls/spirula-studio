@@ -385,6 +385,13 @@ split by frame size, and by EXIF camera and focal cluster unless
 relative gap. Photos without EXIF form their own group in each folder rather
 than join one whose lens they may not share.
 
+Under `--camera-mode single` a manifest camera or `PREFIX=` override splits
+off only by what it says (model, focal, distortion, parameters, principal
+point, `exact`; `detail::overrideLensKey`): folders given the same lens share
+one camera, and an entry saying what the run's defaults say adds nothing, so
+eleven flights each given `opencv` are one camera and a fisheye folder among
+them its own. Under `folder` and `image` every named prefix stays apart.
+
 Spirula Studio writes its "Starting intrinsics" table (Advanced > Mapping) as
 one manifest camera per lens folder, or per group of a photo folder the run
 will split (with the selectors above): focal, distortion in the model's order,
@@ -409,8 +416,9 @@ refitted to any other model with its worst error logged -- unless a setting
 covers the group or the picture says it was dewarped (`DewarpFlag 1`). On 60
 photos of a Matrice 4E: `opencv` refits it to 8.5 px worst and registers all
 at 0.88 px; `full-opencv --exact-intrinsics` holds it as stated, 0.86 px. The
-mapper's runaway check now measures distortion from where it started, and
-skips a held camera: it used to zero the K6 model's k1 -6.0, k2 13.6.
+mapper's [runaway check](#runaway-intrinsics) measures distortion from where
+it started, and skips a held camera: it used to zero the K6 model's k1 -6.0,
+k2 13.6.
 
 A DJI `.OSV` (Avata 360, Osmo 360, Osmo 360 II) or Xtra 360 `.XTV` named by
 `--telemetry` or a manifest capture supplies the same thing unasked: its clip
@@ -1034,8 +1042,11 @@ and cam1/00017), so a rig's lenses are one sequence and not two. The manifest's
 `sequences:` list spells the same thing (`members:` per entry), and Spirula
 Studio writes one entry per input whose "Sequential" switch is on -- off by
 default for videos and photo folders alike, since content alone came out more
-accurate on captures with nothing repeated in them. `match` and `map` take
-`--sequence` too.
+accurate on captures with nothing repeated in them. A photo folder's camera
+folders get an entry each, unless they are a rig's lenses or the `cam0`, `cam1`
+... of one file: clips extracted one per folder all number their frames from
+`00000`, and one sequence over them would make frame 5 of every clip one
+position. `match` and `map` take `--sequence` too.
 Without a sequence, mapper association votes have no temporal-neighbor
 preference.
 
@@ -1091,15 +1102,22 @@ never a folded one. What the sequence cannot repair is a neighbour that was
 itself placed wrongly: the chain then follows it, as a tracker's would.
 
 **The other mappers.** Under `--mapper bottom-up` a sequence's images are
-cut into atoms *along it* -- stretches of consecutive positions that share
-their ends (`partitionAlongSequences`) -- instead of by content, which put a
-place and its look-alike in one atom to be folded there; images outside
-every sequence are cut by content as before, and each atom is built with
-the rules above. Under `--mapper global` the first tree the rotations are
-laid through takes neighbours along a sequence before any other pair
+cut into atoms by content as any others are, and each atom is built with the
+rules above. Cutting *along* the sequence instead -- stretches of consecutive
+positions -- left each atom one pass of a place: on a drone capture flown
+twice its 37 atoms built into 49 models, merges were refused at the seams,
+and the largest model held 415 of 1,330 images (AUC@5 7.5, against 88.7 by
+content, and 76.8 by content with no sequence), while a parking garage
+walked as one sequence, 98% of its images seen again elsewhere along it, came
+out the same either way (430 of 430, 99.5), and so did five geotagged survey
+flights of 2,909 photos, a sequence each (9 to 21 images over 5 m from their
+GPS in three runs of each cut).
+
+Under `--mapper global` the first tree the rotations are laid through takes
+neighbours along a sequence before any other pair
 (`RotationAverageOptions::preferred`), so a look-alike far along the walk
-meets the averaging as an outlier and not as its start. Neither changes a
-capture with nothing repeated in it: the same 441 images, one model.
+meets the averaging as an outlier and not as its start. That changes nothing
+on a capture with nothing repeated in it: the same 441 images, one model.
 
 With a camera track, bottom-up cuts its atoms about the track's chunks
 (`partitionAboutStretches`): a chunk is whole in one atom and is never cut;
@@ -1357,6 +1375,53 @@ candidates there; results are identical with the filter on and off on all
 three stress captures. A pass over the 4000-image model went from 27.3 s to
 4.9 s, over a 3000-frame DJI walk from 8.1 s to 0.6 s.
 
+### Runaway intrinsics
+
+After each global bundle adjustment of mapping, `sanitizeCameras` puts back
+whatever has run away from where a camera started: a focal outside 0.1-10x the
+start, a principal point more than 20% of the frame off, and distortion. A
+held camera is skipped, and so are the finishing passes.
+
+Distortion is judged by what it does to the picture, not by coefficient size
+(`lensDeviation`, `core/Camera.h`): the RMS over the image's disc of how far
+the current and starting lens place a point apart, as a fraction of its
+radius. A rational lens whose numerator and denominator cancel costs nothing;
+small coefficients that fold the edge of the picture do. Past
+`max_lens_deviation` (0.20) every coefficient goes back to its start. This
+replaced a bound of 1.0 on each coefficient's change, which fired 17,695 times
+on a 240-image per-image FULL_OPENCV run and missed the runaway below.
+
+The disc is the farthest keypoint's radius over the *shorter* of the current
+and starting focal. Over the current focal's disc the test is blind to focal
+trading with distortion: on an 811-image object capture the focal went from
+2,300 to 21,000 px with k2 near 7,000 -- 0.03 from the start over the small
+disc the long focal sees, 35 to 190 over the one the starting focal sees.
+Judged on the current focal at 0.25 that capture fell apart (AUC@10 84 to 3).
+
+Real lenses end well below the limit. KITTI's (k1 -0.29) ends 0.10 from a
+distortion-free start but peaks near 0.20 while mapping, so it is reset 4-8
+times (52 at 0.15) and comes back each time: accuracy is identical to the
+digit. Fisheyes end 0.05-0.1 from equidistant, the Mip-NeRF 360 lenses under
+0.02; a >180-degree dual fisheye in `opencv-fisheye` crosses the limit twelve
+times early in mapping and still ends exactly where the old bound left it.
+
+On 24 map runs from cached front ends, single-camera ones come out the same
+at every limit. Seven per-image or object runs change course on any small
+difference, so they were run two or three times; their mean AUC@10 and time:
+
+| limit                    | 24 runs | 7 varying | their time |
+| ------------------------ | ------- | --------- | ---------- |
+| 1.0 per coefficient      | 84.51   | 60.5      | 242 s      |
+| 0.15 (one run)           |         | 57.2      | 224 s      |
+| 0.20                     | 84.73   | 61.4      | 196 s      |
+| 0.25                     | 84.68   | 61.1      | 202 s      |
+| 0.30 (two runs)          |         | 61.4      | 225 s      |
+| 0.40                     |         | 56.4      | 214 s      |
+
+0.15 and 0.40 lose the object capture to fragments in most runs. 0.20 and 0.25
+tie on accuracy, but 0.20 maps a 1,363-photo per-image internet collection in
+350-398 s against 714-820 s (the old bound: 687-704 s), at the same AUC.
+
 ### The finishing passes
 
 Reconstruction ends with up to two more global bundle adjustments, on models
@@ -1551,7 +1616,7 @@ PASS/FAIL and returns 0/1 — the same convention as `src/backend/tests/`.
 | `sfm_merge_test` | Sim(3) algebra, model alignment, track splicing, fold detection | no |
 | `sfm_attitude_test` | the XMP attitude, its angle convention, the gauge's vote and refusals | no |
 | `sfm_mask_test` | mask uv sampling, decode, file discovery | no |
-| `sfm_telemetry_test` | the five telemetry carriers on synthetic files, and the sanity checks; `sfm_telemetry_test FILE` prints what a video carries | no |
+| `sfm_telemetry_test` | the telemetry carriers and DJI SRT dialects on synthetic files, and the sanity checks; `sfm_telemetry_test FILE` prints what a video or `.SRT` carries | no |
 | `sfm_sequence_test` | the sequence table and its window pairs (`--no-gpu` stops there); a synthetic walk past a duplicated room through the mapper | yes |
 | `sfm_seam_weld_test` | the open-seam detector and weld on a two-front track, with and without capped GPS solves; what it leaves alone (duplicates too far apart, rig mates) and a weld it undoes (a perturbed copy) | yes |
 | `sfm_block_scale_test` | the block scale statistic on synthetic tracks: a hover, a loop, a stalled receiver, a rig, two fronts, the seam-jump mask over a model-space discontinuity, the noise gate | no |

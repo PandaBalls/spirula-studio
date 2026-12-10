@@ -2,12 +2,16 @@
 
 #include "core/CheckpointIO.h"
 #include "core/ColorSpace.h"
+#include "core/HardwareThreads.h"
 #include "core/SphericalVoronoi.h"
+#include "core/WebpReader.h"
 #include "core/WebpWriter.h"
 #include "checkpoint/Resume.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <cstring>
 #include <fstream>
 #include <string>
 
@@ -137,7 +141,7 @@ static bool render_equirectangular(int width, int height, std::vector<uint8_t>& 
 
     out_rgb8.resize((size_t)width * height * 3);
 
-#pragma omp parallel for schedule(static)
+#pragma omp parallel for schedule(static) num_threads(spirula::omp_threads())
     for (int py = 0; py < height; ++py) {
         for (int px = 0; px < width; ++px) {
             float dir[3], rgb[3];
@@ -203,7 +207,7 @@ bool render_skybox_equirectangular(const Skybox& sky, int width, int height,
     const SvHostCells cells = sv_host_cells(sky.size, sky.data.data(), sky.sv_version);
     std::vector<float> image((size_t)width * height * 3);
     const int tiles_x = (width + kTile - 1) / kTile, tiles_y = (height + kTile - 1) / kTile;
-#pragma omp parallel
+#pragma omp parallel num_threads(spirula::omp_threads())
     {
         std::vector<int> cand;
         std::vector<float> dirs, rgb;
@@ -234,55 +238,30 @@ bool render_skybox_equirectangular(const Skybox& sky, int width, int height,
         });
 }
 
-static bool encode_background_sh(std::vector<uint8_t>& encoded, const float3* coeffs, int degree,
-                                 int width, int height, int transfer,
-                                 bool is_linear, const float* color_matrix) {
-    std::vector<uint8_t> rgb8;
-    if (!render_background_sh_equirectangular(coeffs, degree, width, height,
-                                              rgb8, transfer, is_linear, color_matrix))
-        return false;
-
-    return spirula::encode_webp_lossless(rgb8.data(), rgb8.size(), width, height, 3, encoded);
-}
-
-bool export_background_sh_webp(std::ostream& out, const float3* coeffs, int degree,
-                               int width, int height, int transfer,
-                               bool is_linear, const float* color_matrix) {
-    std::vector<uint8_t> encoded;
-    return encode_background_sh(encoded, coeffs, degree, width, height, transfer, is_linear, color_matrix) &&
-        bool(out.write(reinterpret_cast<const char*>(encoded.data()), (std::streamsize)encoded.size()));
-}
-
 bool export_skybox_webp(std::ostream& out, const Skybox& sky, int width, int height,
                         int transfer, bool is_linear, const float* color_matrix, bool y_up) {
     std::vector<uint8_t> rgb8, encoded;
     const spirula::WebpChunk tag{{kSkyFrameTag[0], kSkyFrameTag[1], kSkyFrameTag[2],
-                                  kSkyFrameTag[3]}, kSkyFrameYUp};
+                                  kSkyFrameTag[3]}, y_up ? kSkyFrameYUp : kSkyFrameTraining};
     return render_skybox_equirectangular(sky, width, height, rgb8, transfer, is_linear,
                                          color_matrix, y_up) &&
-        spirula::encode_webp_lossless(rgb8.data(), rgb8.size(), width, height, 3, encoded,
-                                      y_up ? &tag : nullptr) &&
+        spirula::encode_webp_lossless(rgb8.data(), rgb8.size(), width, height, 3, encoded, &tag) &&
         bool(out.write(reinterpret_cast<const char*>(encoded.data()), (std::streamsize)encoded.size()));
 }
 
-bool export_background_sh_webp(const fs::path& out_path,
-                               const float3* coeffs, int degree,
-                               int width, int height,
-                               int transfer, bool is_linear, const float* color_matrix) {
-    std::vector<uint8_t> encoded;
-    if (!encode_background_sh(encoded, coeffs, degree, width, height, transfer, is_linear, color_matrix))
-        return false;
-    std::error_code ec;
-    if (!out_path.parent_path().empty()) {
-        fs::create_directories(out_path.parent_path(), ec);
-        if (ec) return false;
+SkyImageFrame sky_image_frame(const fs::path& file, const uint8_t* data, size_t size) {
+    if (!data || size < 12 || std::memcmp(data, "RIFF", 4) || std::memcmp(data + 8, "WEBP", 4))
+        return SkyImageFrame::Other;
+    std::string tag;
+    if (spirula::find_webp_chunk(data, size, kSkyFrameTag, tag)) {
+        if (tag == kSkyFrameYUp) return SkyImageFrame::YUp;
+        if (tag == kSkyFrameTraining) return SkyImageFrame::Training;
     }
-    std::ofstream out(out_path, std::ios::binary);
-    if (!out) return false;
-    out.write(reinterpret_cast<const char*>(encoded.data()), (std::streamsize)encoded.size());
-    out.close();
-    return !out.fail();
+    std::string name = file.filename().u8string();
+    for (char& c : name) c = (char)std::tolower((unsigned char)c);
+    return name == "background.webp" ? SkyImageFrame::Training : SkyImageFrame::Other;
 }
+
 
 // The colour matrix, and the background's transfer and mode from state.json;
 // false when either is malformed.

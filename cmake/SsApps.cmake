@@ -97,6 +97,7 @@ list(APPEND SS_TOOL_SOURCES
      ${SS_SRC}/app/FrameSharpness.cpp
      ${SS_SRC}/app/Pano360.cpp
      ${SS_SRC}/app/AppPaths.cpp
+     ${SS_SRC}/app/CpuThreads.cpp
      ${SS_SRC}/app/RunLog.cpp
      ${SS_SRC}/app/CrashLog.cpp
      ${SS_SRC}/app/VulkanLayers.cpp)
@@ -145,6 +146,10 @@ list(APPEND SS_TOOL_DEFS SS_TOOL_E57=1)
 # ---- fiducial marker tool: detect, align, crop ----
 list(APPEND SS_TOOL_SOURCES ${SS_SRC}/app/cli/marker_main.cpp)
 list(APPEND SS_TOOL_DEFS SS_TOOL_MARKER=1)
+
+# ---- model export to other splat formats: host only ----
+list(APPEND SS_TOOL_SOURCES ${SS_SRC}/app/cli/export_main.cpp)
+list(APPEND SS_TOOL_DEFS SS_TOOL_EXPORT=1)
 
 if(SS_BUILD_SFM)
     # ---- structure from motion ----
@@ -422,6 +427,7 @@ if(SS_SEPARATE_TOOLS)
         # link the engine library, and Main.cpp's `--lang` handling needs
         # it. It is a leaf (cmake/SsI18n.cmake), so this costs nothing.
         add_executable(${name} ${SS_SRC}/app/Main.cpp ${SS_SRC}/app/AppPaths.cpp
+                       ${SS_SRC}/app/CpuThreads.cpp
                        ${SS_SRC}/app/CrashLog.cpp ${SS_SRC}/app/VulkanLayers.cpp
                        ${sources})
         target_include_directories(${name} PRIVATE ${SS_SRC} ${CMAKE_BINARY_DIR})
@@ -473,13 +479,16 @@ foreach(test_src ${SS_CORE_TESTS})
     ss_configure_app(${test_name})
 endforeach()
 
-# Optional independent decoder for tests; the application has no WebP dependency.
+# Optional independent codec for tests; the application has no WebP dependency.
 find_path(SS_TEST_WEBP_INCLUDE_DIR webp/decode.h)
 find_library(SS_TEST_WEBP_LIBRARY NAMES webp)
 if(SS_TEST_WEBP_INCLUDE_DIR AND SS_TEST_WEBP_LIBRARY)
     target_include_directories(webp_writer_test PRIVATE ${SS_TEST_WEBP_INCLUDE_DIR})
     target_link_libraries(webp_writer_test PRIVATE ${SS_TEST_WEBP_LIBRARY})
     target_compile_definitions(webp_writer_test PRIVATE SS_TEST_WEBP_DECODER=1)
+    target_include_directories(webp_reader_test PRIVATE ${SS_TEST_WEBP_INCLUDE_DIR})
+    target_link_libraries(webp_reader_test PRIVATE ${SS_TEST_WEBP_LIBRARY})
+    target_compile_definitions(webp_reader_test PRIVATE SS_TEST_WEBP_ENCODER=1)
 endif()
 
 if(SS_BUILD_SAM)
@@ -526,6 +535,19 @@ ss_configure_app(frame_pick_test)
 add_executable(frame_clock_test ${SS_SRC}/app/tests/frame_clock_test.cpp)
 ss_configure_app(frame_clock_test)
 add_test(NAME frame_clock_test COMMAND frame_clock_test)
+
+# "Run name" wildcards against the folder names they expand to.
+add_executable(run_name_test ${SS_SRC}/app/tests/run_name_test.cpp)
+ss_configure_app(run_name_test)
+add_test(NAME run_name_test COMMAND run_name_test)
+
+# Where the CPU thread limit comes from, and the counts it holds.
+add_executable(cpu_threads_test
+    ${SS_SRC}/app/tests/cpu_threads_test.cpp
+    ${SS_SRC}/app/CpuThreads.cpp)
+ss_configure_app(cpu_threads_test)
+target_link_libraries(cpu_threads_test PRIVATE ss_license ss_i18n)
+add_test(NAME cpu_threads_test COMMAND cpu_threads_test)
 
 add_executable(model_download_test
     ${SS_SRC}/app/tests/model_download_test.cpp
@@ -751,6 +773,7 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/gui/render/FlightFit.cpp
         ${SS_SRC}/app/gui/render/GifWriter.cpp
         ${SS_SRC}/app/gui/render/LensPresets.cpp
+        ${SS_SRC}/app/gui/render/Panorama.cpp
         ${SS_SRC}/app/gui/render/RenderProject.cpp
         ${SS_SRC}/app/gui/render/Trajectory.cpp)
     ss_configure_app(render_project_test)
@@ -861,7 +884,6 @@ if(SS_BUILD_GUI)
         ${SS_SRC}/app/Pano360.cpp
         ${SS_FILM_REEL_SOURCES})
     ss_configure_app(dataset_prep_test)
-    target_compile_definitions(dataset_prep_test PRIVATE SS_SOURCE_HASH_TEST_HOOKS=1)
 
     if(SS_BUILD_SAM)
         get_target_property(SS_DATASET_PREP_TEST_SOURCES dataset_prep_test SOURCES)
