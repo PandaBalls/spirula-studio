@@ -50,6 +50,7 @@ namespace gui {
 // ===========================================================================
 
 GuiApp::GuiApp() {
+    attach_toasts(this);
     init_dense();
     load_settings();
     for (const std::string& product : app::vulkan_layers_turned_off())
@@ -174,7 +175,9 @@ void GuiApp::open_render_output_pick(const std::string& start, const std::string
               FileDialog::Mode::Save, {ext}, dir, false, name);
 }
 
-GuiApp::~GuiApp() = default;
+GuiApp::~GuiApp() { attach_toasts(nullptr); }
+
+void GuiApp::note(const char* title) { _toasts.push(Toasts::Kind::Done, title); }
 
 void GuiApp::shutdown() {
     if (_dense_delete.valid()) _dense_delete.wait();

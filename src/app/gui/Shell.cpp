@@ -27,7 +27,18 @@ namespace dmsg = spirula::i18n::msg::dataset;
 
 namespace gui {
 
+namespace {
+// The one window that exists; a viewport says things through it.
+GuiApp* g_toasting_app = nullptr;
+}
+
 unsigned app_icon_texture() { return artwork_icon_texture(appearance().icon); }
+
+void attach_toasts(GuiApp* app) { g_toasting_app = app; }
+
+void toast(const char* title) {
+    if (g_toasting_app && title) g_toasting_app->note(title);
+}
 
 bool GuiApp::workspace_working(Screen s) const {
     switch (s) {

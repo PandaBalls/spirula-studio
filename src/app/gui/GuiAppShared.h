@@ -44,6 +44,9 @@ ModelContent classify_recent_model(const std::string& path);
 
 // The icon chosen in Settings as a GL texture, made on first use; 0 if it failed.
 unsigned app_icon_texture();
+// The window's toaster, for code that only holds a ViewportPanel.
+void attach_toasts(GuiApp* app);
+void toast(const char* title);
 
 // HomeScreen.cpp
 

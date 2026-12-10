@@ -8,6 +8,7 @@
 #include "app/gui/Layout.h"
 
 #include "app/TrainerCore.h"
+#include "app/gui/GuiAppShared.h"
 #include "app/gui/Ui.h"
 
 #include "i18n/catalog/Gui.h"
@@ -34,6 +35,14 @@ namespace gui {
 namespace {
 
 int g_view_keys_frame = -2;   // the last frame a viewport with saved views was hovered
+
+// The mode's name in the corner, so a switch made with the keyboard is visible.
+void announce_nav_mode(int mode) {
+    static const spirula::i18n::Msg* const kNames[] = {
+        &msg::nav_turntable, &msg::nav_trackball, &msg::nav_first_person,
+        &msg::nav_free_fly};
+    toast(kNames[std::clamp(mode, 0, 3)]->get());
+}
 
 // Camera models offered by the web client (viewer.html #camera-model), with
 // per-model FOV ranges (viewer.html FOV_RANGE; EQUIRECTANGULAR is a fixed
@@ -1257,6 +1266,7 @@ void ViewportPanel::handle_input(float /*item_h*/) {
         for (int i = 0; i < 4; i++)
             if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_1 + i), false)) {
                 set_nav_mode(i);
+                announce_nav_mode(i);
                 break;
             }
     }
@@ -1789,6 +1799,7 @@ void ViewportPanel::draw_options(bool engine) {
             _cam.mode = (NavCamera::Mode)nav;
             _auto_nav_mode = false;
             _nav_edits++;
+            announce_nav_mode(nav);
         }
         ui::help_on_hover(msg::viewport_nav_help,
                           {kNavModes[0]->get(), kNavModes[1]->get(),

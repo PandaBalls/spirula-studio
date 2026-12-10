@@ -483,6 +483,11 @@ private:
     // menus' choices, and the interface's look.
     void draw_settings_window();
     void draw_cpu_threads();
+public:
+    // A brief note in the corner, for the parts of the window that have no
+    // other way to reach it.
+    void note(const char* title);
+private:
     int _settings_section = 0;
     bool _settings_shown = false;
     // gui.conf's cpu_threads=; --cpu-threads or SS_CPU_THREADS can override it until changed here.
