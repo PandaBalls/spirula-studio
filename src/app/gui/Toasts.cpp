@@ -140,8 +140,11 @@ void Toasts::draw(ImVec2 corner) {
             ImGui::EndGroup();
             const float body_h = ImGui::GetItemRectSize().y;
             if (n.mark) {
-                // Centred on the text block beside it, title and detail alike.
-                const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * body_h);
+                // Level with the buttons in the corner, so the top row reads as
+                // one line; a note without them centres on its text instead.
+                const float mark_y = n.dismiss ? p.y - px(4.0f) + 0.5f * close
+                                               : p.y + 0.5f * body_h;
+                const ImVec2 c(p.x + 0.5f * badge, mark_y);
                 dl->AddCircleFilled(c, 0.5f * badge, ImGui::GetColorU32(fade(tint, 0.16f)));
                 const float is = std::round(badge * 0.55f);
                 draw_icon(dl, n.glyph, ImVec2(c.x - 0.5f * is, c.y - 0.5f * is), is,
