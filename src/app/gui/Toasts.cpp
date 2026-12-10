@@ -81,11 +81,10 @@ void Toasts::draw(ImVec2 corner) {
         // The text and its mark sit in one box with equal air on all sides;
         // a fitted note carries a smaller mark, so the box stays short.
         const float pad = px(kSpaceM);
-        const float fs = ImGui::GetFontSize();
         // A fitted note's mark fits inside its text's line, so the air above
         // and below the line is the same.
         const float line = ImGui::GetTextLineHeight();
-        const float badge = n.mark ? std::round(n.fit ? line : fs * 1.9f) : 0.0f;
+        const float badge = n.mark ? std::round(n.fit ? line : line * 1.35f) : 0.0f;
         const float gap = n.mark ? px(kSpaceS) : 0.0f;
         // The title is drawn bold, so it is measured bold.
         ui::PushBold();
@@ -123,16 +122,7 @@ void Toasts::draw(ImVec2 corner) {
         if (shown) {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 p = ImGui::GetCursorScreenPos();
-            float x0 = 0.0f;
-            if (n.mark) {
-                // Centred on the text's line, not on the box's corner.
-                const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * line);
-                dl->AddCircleFilled(c, 0.5f * badge, ImGui::GetColorU32(fade(tint, 0.16f)));
-                const float is = std::round(badge * 0.55f);
-                draw_icon(dl, n.glyph, ImVec2(c.x - 0.5f * is, c.y - 0.5f * is), is,
-                          ImGui::GetColorU32(tint));
-                x0 = badge + gap;
-            }
+            const float x0 = n.mark ? badge + gap : 0.0f;
             const float close = n.dismiss ? ImGui::GetFrameHeight() : 0.0f;
             const float folder = n.dismiss && !n.path.empty() ? close + px(kSpaceXs) : 0.0f;
             const float text_w =
@@ -148,7 +138,15 @@ void Toasts::draw(ImVec2 corner) {
             if (!n.detail.empty())
                 ui::TextDisabledRaw(elide_middle(n.detail, text_w).c_str());
             ImGui::EndGroup();
-            const float body_h = std::max(badge, ImGui::GetItemRectSize().y);
+            const float body_h = ImGui::GetItemRectSize().y;
+            if (n.mark) {
+                // On the first line's centre, so the text starts beside it.
+                const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * line);
+                dl->AddCircleFilled(c, 0.5f * badge, ImGui::GetColorU32(fade(tint, 0.16f)));
+                const float is = std::round(badge * 0.55f);
+                draw_icon(dl, n.glyph, ImVec2(c.x - 0.5f * is, c.y - 0.5f * is), is,
+                          ImGui::GetColorU32(tint));
+            }
 
             // Dismiss, in the top right corner, and what it made shown in its folder.
             const float right = ImGui::GetWindowPos().x + ImGui::GetWindowWidth();
