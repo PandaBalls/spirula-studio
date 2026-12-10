@@ -140,8 +140,8 @@ void Toasts::draw(ImVec2 corner) {
             ImGui::EndGroup();
             const float body_h = ImGui::GetItemRectSize().y;
             if (n.mark) {
-                // On the first line's centre, so the text starts beside it.
-                const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * line);
+                // Centred on the text block beside it, title and detail alike.
+                const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * body_h);
                 dl->AddCircleFilled(c, 0.5f * badge, ImGui::GetColorU32(fade(tint, 0.16f)));
                 const float is = std::round(badge * 0.55f);
                 draw_icon(dl, n.glyph, ImVec2(c.x - 0.5f * is, c.y - 0.5f * is), is,
