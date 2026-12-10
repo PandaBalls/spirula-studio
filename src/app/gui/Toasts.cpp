@@ -82,7 +82,10 @@ void Toasts::draw(ImVec2 corner) {
         // a fitted note carries a smaller mark, so the box stays short.
         const float pad = px(kSpaceM);
         const float fs = ImGui::GetFontSize();
-        const float badge = n.mark ? std::round(fs * (n.fit ? 1.3f : 1.9f)) : 0.0f;
+        // A fitted note's mark fits inside its text's line, so the air above
+        // and below the line is the same.
+        const float line = ImGui::GetTextLineHeight();
+        const float badge = n.mark ? std::round(n.fit ? line : fs * 1.9f) : 0.0f;
         const float gap = n.mark ? px(kSpaceS) : 0.0f;
         // The title is drawn bold, so it is measured bold.
         ui::PushBold();
@@ -120,7 +123,6 @@ void Toasts::draw(ImVec2 corner) {
         if (shown) {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 p = ImGui::GetCursorScreenPos();
-            const float line = ImGui::GetTextLineHeight();
             float x0 = 0.0f;
             if (n.mark) {
                 // Centred on the text's line, not on the box's corner.
