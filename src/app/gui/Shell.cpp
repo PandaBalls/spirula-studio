@@ -36,8 +36,8 @@ unsigned app_icon_texture() { return artwork_icon_texture(appearance().icon); }
 
 void attach_toasts(GuiApp* app) { g_toasting_app = app; }
 
-void toast(const char* title) {
-    if (g_toasting_app && title) g_toasting_app->note(title);
+void toast(const char* title, const Toasts::Options& opt) {
+    if (g_toasting_app && title) g_toasting_app->note(title, opt);
 }
 
 bool GuiApp::workspace_working(Screen s) const {

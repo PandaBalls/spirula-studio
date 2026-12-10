@@ -41,7 +41,13 @@ void announce_nav_mode(int mode) {
     static const spirula::i18n::Msg* const kNames[] = {
         &msg::nav_turntable, &msg::nav_trackball, &msg::nav_first_person,
         &msg::nav_free_fly};
-    toast(kNames[std::clamp(mode, 0, 3)]->get());
+    Toasts::Options opt;
+    opt.mark = false;
+    opt.seconds = 1.5;
+    opt.remember = false;
+    opt.replace_previous = true;
+    opt.width = 160.0f;
+    toast(kNames[std::clamp(mode, 0, 3)]->get(), opt);
 }
 
 // Camera models offered by the web client (viewer.html #camera-model), with

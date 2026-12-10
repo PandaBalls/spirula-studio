@@ -177,7 +177,9 @@ void GuiApp::open_render_output_pick(const std::string& start, const std::string
 
 GuiApp::~GuiApp() { attach_toasts(nullptr); }
 
-void GuiApp::note(const char* title) { _toasts.push(Toasts::Kind::Done, title); }
+void GuiApp::note(const char* title, const Toasts::Options& opt) {
+    _toasts.push(Toasts::Kind::Done, title, {}, {}, {}, opt);
+}
 
 void GuiApp::shutdown() {
     if (_dense_delete.valid()) _dense_delete.wait();

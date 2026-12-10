@@ -46,7 +46,7 @@ ModelContent classify_recent_model(const std::string& path);
 unsigned app_icon_texture();
 // The window's toaster, for code that only holds a ViewportPanel.
 void attach_toasts(GuiApp* app);
-void toast(const char* title);
+void toast(const char* title, const Toasts::Options& opt = Toasts::Options{});
 
 // HomeScreen.cpp
 

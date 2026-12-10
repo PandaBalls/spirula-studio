@@ -3,6 +3,7 @@
 // Brief notes in the corner when work ends, and the list of them that the
 // status bar's Activity button opens.
 
+#include "app/gui/Icons.h"
 #include "imgui.h"
 
 #include <cstdint>
@@ -15,6 +16,16 @@ namespace gui {
 class Toasts {
 public:
     enum class Kind { Done, Error };
+    // How one note looks and lives. The default is what a finished job has
+    // always looked like; a note that is not a job sets its own.
+    struct Options {
+        bool mark = true;               // the badge in front of the text
+        Icon glyph = Icon::Count;       // Count: the kind's own (tick, error)
+        double seconds = 0.0;           // 0: the kind's own
+        bool remember = true;           // list it in the Activity history
+        bool replace_previous = false;  // fade the last one instead of stacking
+        float width = 0.0f;             // 0: a job note's width
+    };
     struct Note {
         uint64_t id = 0;
         Kind kind = Kind::Done;
@@ -25,10 +36,14 @@ public:
         double until = 0.0;             // ImGui time it starts to leave
         float slide = 1.0f, alpha = 0.0f, height = 0.0f;
         bool leaving = false;
+        bool mark = true;
+        Icon glyph = Icon::Check;
+        float width = 0.0f;
     };
 
     void push(Kind kind, std::string title, std::string detail = {},
-              std::function<void()> open = {}, std::string path = {});
+              std::function<void()> open = {}, std::string path = {},
+              const Options& opt = Options{});
     // The live ones, stacked upward from `corner`, the bottom right.
     void draw(ImVec2 corner);
 

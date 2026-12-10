@@ -486,7 +486,7 @@ private:
 public:
     // A brief note in the corner, for the parts of the window that have no
     // other way to reach it.
-    void note(const char* title);
+    void note(const char* title, const Toasts::Options& opt = Toasts::Options{});
 private:
     int _settings_section = 0;
     bool _settings_shown = false;

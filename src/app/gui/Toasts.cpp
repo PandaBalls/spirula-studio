@@ -39,7 +39,7 @@ std::string clock_now() {
 }  // namespace
 
 void Toasts::push(Kind kind, std::string title, std::string detail, std::function<void()> open,
-                  std::string path) {
+                  std::string path, const Options& opt) {
     Note n;
     n.id = _next++;
     n.kind = kind;
@@ -48,10 +48,21 @@ void Toasts::push(Kind kind, std::string title, std::string detail, std::functio
     n.when = clock_now();
     n.open = std::move(open);
     n.path = std::move(path);
-    n.until = ImGui::GetTime() + (kind == Kind::Error ? kErrorSeconds : kShowSeconds);
-    _history.push_front(n);
-    if (_history.size() > kHistory) _history.pop_back();
-    _unseen++;
+    n.mark = opt.mark;
+    n.glyph = opt.glyph == Icon::Count ? (kind == Kind::Error ? Icon::Error : Icon::Check)
+                                      : opt.glyph;
+    n.width = opt.width;
+    const double seconds = opt.seconds > 0.0
+                               ? opt.seconds
+                               : (kind == Kind::Error ? kErrorSeconds : kShowSeconds);
+    n.until = ImGui::GetTime() + seconds;
+    if (opt.replace_previous)
+        for (Note& live : _live) live.leaving = true;
+    if (opt.remember) {
+        _history.push_front(n);
+        if (_history.size() > kHistory) _history.pop_back();
+        _unseen++;
+    }
     _live.push_back(std::move(n));
     // The oldest steps aside for the newest.
     for (size_t i = 0; _live.size() - i > kLive && i < _live.size(); i++) _live[i].leaving = true;
@@ -59,10 +70,11 @@ void Toasts::push(Kind kind, std::string title, std::string detail, std::functio
 
 void Toasts::draw(ImVec2 corner) {
     const double now = ImGui::GetTime();
-    const float w = std::min(px(380.0f), ImGui::GetMainViewport()->Size.x * 0.4f);
     float y = corner.y;
     for (auto it = _live.rbegin(); it != _live.rend(); ++it) {
         Note& n = *it;
+        const float w = std::min(n.width > 0.0f ? px(n.width) : px(380.0f),
+                                 ImGui::GetMainViewport()->Size.x * 0.4f);
         if (now >= n.until) n.leaving = true;
         ui::Approach(n.slide, n.leaving ? 1.0f : 0.0f, 16.0f, 0.002f);
         ui::Approach(n.alpha, n.leaving ? 0.0f : 1.0f, 16.0f, 0.01f);
@@ -89,13 +101,15 @@ void Toasts::draw(ImVec2 corner) {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 p = ImGui::GetCursorScreenPos();
             const float badge = std::round(ImGui::GetFontSize() * 1.9f);
-            const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * badge);
-            dl->AddCircleFilled(c, 0.5f * badge, ImGui::GetColorU32(fade(tint, 0.16f)));
-            const float is = std::round(badge * 0.55f);
-            draw_icon(dl, err ? Icon::Error : Icon::Check, ImVec2(c.x - 0.5f * is, c.y - 0.5f * is), is,
-                      ImGui::GetColorU32(tint));
-
-            const float x0 = badge + px(kSpaceM);
+            float x0 = 0.0f;
+            if (n.mark) {
+                const ImVec2 c(p.x + 0.5f * badge, p.y + 0.5f * badge);
+                dl->AddCircleFilled(c, 0.5f * badge, ImGui::GetColorU32(fade(tint, 0.16f)));
+                const float is = std::round(badge * 0.55f);
+                draw_icon(dl, n.glyph, ImVec2(c.x - 0.5f * is, c.y - 0.5f * is), is,
+                          ImGui::GetColorU32(tint));
+                x0 = badge + px(kSpaceM);
+            }
             const float close = ImGui::GetFrameHeight();
             const float folder = n.path.empty() ? 0.0f : close + px(kSpaceXs);
             const float text_w = ImGui::GetContentRegionAvail().x - x0 - close - folder - px(kSpaceXs);
