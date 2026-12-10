@@ -52,6 +52,8 @@ void Toasts::push(Kind kind, std::string title, std::string detail, std::functio
     n.glyph = opt.glyph == Icon::Count ? (kind == Kind::Error ? Icon::Error : Icon::Check)
                                       : opt.glyph;
     n.width = opt.width;
+    n.dismiss = opt.dismiss;
+    n.fit = opt.fit;
     const double seconds = opt.seconds > 0.0
                                ? opt.seconds
                                : (kind == Kind::Error ? kErrorSeconds : kShowSeconds);
@@ -73,8 +75,13 @@ void Toasts::draw(ImVec2 corner) {
     float y = corner.y;
     for (auto it = _live.rbegin(); it != _live.rend(); ++it) {
         Note& n = *it;
-        const float w = std::min(n.width > 0.0f ? px(n.width) : px(380.0f),
-                                 ImGui::GetMainViewport()->Size.x * 0.4f);
+        const float pad = n.fit ? px(kSpaceS) : px(kSpaceM);
+        const float w = n.fit
+                            ? std::min(ImGui::CalcTextSize(n.title.c_str()).x + 2.0f * pad +
+                                           px(kSpaceXs),
+                                       ImGui::GetMainViewport()->Size.x * 0.4f)
+                            : std::min(n.width > 0.0f ? px(n.width) : px(380.0f),
+                                       ImGui::GetMainViewport()->Size.x * 0.4f);
         if (now >= n.until) n.leaving = true;
         ui::Approach(n.slide, n.leaving ? 1.0f : 0.0f, 16.0f, 0.002f);
         ui::Approach(n.alpha, n.leaving ? 0.0f : 1.0f, 16.0f, 0.01f);
@@ -86,7 +93,7 @@ void Toasts::draw(ImVec2 corner) {
         ImGui::SetNextWindowSize(ImVec2(w, 0.0f));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, std::max(n.alpha, 0.0f));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, corner_px(12.0f));
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(px(kSpaceM), px(kSpaceM)));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(pad, pad));
         ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetStyleColorVec4(ImGuiCol_PopupBg));
         char name[40];
         std::snprintf(name, sizeof name, "##toast%llu", (unsigned long long)n.id);
@@ -110,8 +117,8 @@ void Toasts::draw(ImVec2 corner) {
                           ImGui::GetColorU32(tint));
                 x0 = badge + px(kSpaceM);
             }
-            const float close = ImGui::GetFrameHeight();
-            const float folder = n.path.empty() ? 0.0f : close + px(kSpaceXs);
+            const float close = n.dismiss ? ImGui::GetFrameHeight() : 0.0f;
+            const float folder = n.dismiss && !n.path.empty() ? close + px(kSpaceXs) : 0.0f;
             const float text_w = ImGui::GetContentRegionAvail().x - x0 - close - folder - px(kSpaceXs);
             ImGui::SetCursorPosX(ImGui::GetCursorPosX() + x0);
             ImGui::BeginGroup();
@@ -129,18 +136,21 @@ void Toasts::draw(ImVec2 corner) {
             const float right = ImGui::GetWindowPos().x + ImGui::GetWindowWidth();
             ImGui::PushID((int)n.id);
             bool on_close = false;
-            if (folder > 0.0f) {
-                ImGui::SetCursorScreenPos(ImVec2(right - px(kSpaceS) - close - folder, p.y - px(4.0f)));
-                if (ui::IconButton(msg::home_recent_show, Icon::Folder, ui::Tone::Ghost, close)) {
-                    show_in_folder(n.path);
-                    n.leaving = true;
+            if (n.dismiss) {
+                if (folder > 0.0f) {
+                    ImGui::SetCursorScreenPos(
+                        ImVec2(right - px(kSpaceS) - close - folder, p.y - px(4.0f)));
+                    if (ui::IconButton(msg::home_recent_show, Icon::Folder, ui::Tone::Ghost, close)) {
+                        show_in_folder(n.path);
+                        n.leaving = true;
+                    }
+                    on_close = ImGui::IsItemHovered();
                 }
-                on_close = ImGui::IsItemHovered();
+                ImGui::SetCursorScreenPos(ImVec2(right - px(kSpaceS) - close, p.y - px(4.0f)));
+                if (ui::IconButton(msg::toast_dismiss, Icon::Close, ui::Tone::Ghost, close))
+                    n.leaving = true;
+                on_close = on_close || ImGui::IsItemHovered();
             }
-            ImGui::SetCursorScreenPos(ImVec2(right - px(kSpaceS) - close, p.y - px(4.0f)));
-            if (ui::IconButton(msg::toast_dismiss, Icon::Close, ui::Tone::Ghost, close))
-                n.leaving = true;
-            on_close = on_close || ImGui::IsItemHovered();
             ImGui::PopID();
             ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + body_h));
             ImGui::Dummy(ImVec2(0.0f, 0.0f));

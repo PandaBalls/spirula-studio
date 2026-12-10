@@ -46,7 +46,8 @@ void announce_nav_mode(int mode) {
     opt.seconds = 1.5;
     opt.remember = false;
     opt.replace_previous = true;
-    opt.width = 160.0f;
+    opt.dismiss = false;
+    opt.fit = true;
     toast(kNames[std::clamp(mode, 0, 3)]->get(), opt);
 }
 

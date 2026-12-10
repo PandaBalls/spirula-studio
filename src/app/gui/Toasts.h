@@ -24,6 +24,8 @@ public:
         double seconds = 0.0;           // 0: the kind's own
         bool remember = true;           // list it in the Activity history
         bool replace_previous = false;  // fade the last one instead of stacking
+        bool dismiss = true;            // the close button
+        bool fit = false;               // size the box to its text, tighter padding
         float width = 0.0f;             // 0: a job note's width
     };
     struct Note {
@@ -39,6 +41,8 @@ public:
         bool mark = true;
         Icon glyph = Icon::Check;
         float width = 0.0f;
+        bool dismiss = true;
+        bool fit = false;
     };
 
     void push(Kind kind, std::string title, std::string detail = {},
