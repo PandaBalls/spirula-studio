@@ -88,11 +88,13 @@ void Toasts::draw(ImVec2 corner) {
         ui::PushBold();
         const float title_w = ImGui::CalcTextSize(n.title.c_str()).x;
         ImGui::PopFont();
-        const float w = n.fit
-                            ? std::min(badge + gap + title_w + 2.0f * pad,
-                                       ImGui::GetMainViewport()->Size.x * 0.4f)
-                            : std::min(n.width > 0.0f ? px(n.width) : px(380.0f),
-                                       ImGui::GetMainViewport()->Size.x * 0.4f);
+        const float max_w = ImGui::GetMainViewport()->Size.x * 0.4f;
+        // A fitted note is as wide as its text; one long enough to pass the cap
+        // wraps like a job note rather than running off the screen.
+        const float content_cap = std::max(px(60.0f), max_w - 2.0f * pad);
+        const float need = badge + gap + title_w + px(kSpaceXs);
+        const float w = n.fit ? std::min(need, content_cap) + 2.0f * pad
+                              : std::min(n.width > 0.0f ? px(n.width) : px(380.0f), max_w);
         if (now >= n.until) n.leaving = true;
         ui::Approach(n.slide, n.leaving ? 1.0f : 0.0f, 16.0f, 0.002f);
         ui::Approach(n.alpha, n.leaving ? 0.0f : 1.0f, 16.0f, 0.01f);
@@ -131,12 +133,12 @@ void Toasts::draw(ImVec2 corner) {
             }
             const float close = n.dismiss ? ImGui::GetFrameHeight() : 0.0f;
             const float folder = n.dismiss && !n.path.empty() ? close + px(kSpaceXs) : 0.0f;
-            const float text_w = ImGui::GetContentRegionAvail().x - x0 - close - folder - px(kSpaceXs);
+            const float text_w =
+                ImGui::GetContentRegionAvail().x - x0 - close - folder -
+                (n.dismiss ? px(kSpaceXs) : 0.0f);
             ImGui::SetCursorPosX(ImGui::GetCursorPosX() + x0);
             ImGui::BeginGroup();
-            // A fitted note is as wide as its text; wrapping it would break a
-            // word at the margin.
-            ImGui::PushTextWrapPos(n.fit ? 0.0f : ImGui::GetCursorPosX() + text_w);
+            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + text_w);
             ui::PushBold();
             ui::TextRaw(n.title);
             ImGui::PopFont();
