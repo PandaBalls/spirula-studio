@@ -834,6 +834,7 @@ EngineStepConfig build_step_config(const TrainConfig& c, const RunState& st, int
     cfg.densify.score_power = c.densify_score_power;
     cfg.densify.score_clip_quantile = c.densify_score_clip_quantile;
     cfg.densify.final_score_power = c.densify_final_score_power;
+    cfg.densify.preserve_export_score = c.export_refinement_score;
     cfg.densify.learned_score = c.densify_learned_score;
     cfg.loss.learned_score = c.densify_learned_score && cfg.loss.compute_loss_map;
     cfg.densify.oversize_split_fraction = c.densify_oversize_split_fraction;
@@ -977,13 +978,12 @@ void save_scene_transform_json(const ParsedDataset& ds, const TrainConfig& c,
 // Macro flags are written beside what they resolved to; config/TrainConfigJson.h.
 void save_config_json(const TrainConfig& c, const fs::path& out_dir,
                       const std::string& preset) {
-    FILE* f = std::fopen((out_dir / "config.json").string().c_str(), "w");
-    if (!f) throw std::runtime_error("cannot write config.json");
-    std::fprintf(f, "{\n    \"preset\": \"%s\"", preset.c_str());
+    std::string text = "{\n    \"preset\": " + json_quote(preset);
     for (const auto& [key, value] : train_config_json_pairs(c))
-        std::fprintf(f, ",\n    \"%s\": %s", key, value.c_str());
-    std::fprintf(f, "\n}\n");
-    std::fclose(f);
+        text += ",\n    " + json_quote(key) + ": " + value;
+    text += "\n}\n";
+    if (!write_file_atomic(out_dir / "config.json", text.data(), text.size()))
+        throw std::runtime_error("cannot write config.json");
 }
 
 
@@ -2133,7 +2133,8 @@ std::future<void> TrainerSession::write_checkpoint(int step, bool full, bool per
     }
     const CheckpointExport files{
         cfg.background_export_height, basename, cfg.export_y_up, cfg.background_export_y_up,
-        roi_cameras ? save_region_cameras(out_dir.string(), *roi_cameras) : ""};
+        roi_cameras ? save_region_cameras(out_dir.string(), *roi_cameras) : "",
+        cfg.export_refinement_score};
     const std::string root = out_dir.string();
     if (periodic) {
         const auto vram = _forecast.vram(false);
@@ -2321,6 +2322,8 @@ void TrainerSession::observe_memory(int step, int64_t splats_ran) {
 }
 
 void TrainerSession::train(const TrainerCallbacks& cb) {
+    // Left running, the prefetch decoders outlive main() and read destroyed statics.
+    struct StopPrefetch { ~StopPrefetch() { engine_stop_train_prefetch(); } } stop_prefetch;
     try {
         train_steps(cb);
     } catch (const std::exception& e) {
@@ -2650,7 +2653,8 @@ void TrainerSession::train_steps(const TrainerCallbacks& cb) {
                     try {
                         const double peak = _forecast.vram(false).peak_mean;
                         std::lock_guard<std::mutex> lk(engine_mutex);
-                        engine_capture_model(best_model, completed, spill.path.string(), peak);
+                        engine_capture_model(best_model, completed, spill.path.string(), peak,
+                                             cfg.export_refinement_score);
                     } catch (const std::exception& e) {
                         best_model.step = -1;
                         log(lfmt(lmsg::val_best_save_failed, {e.what()}));

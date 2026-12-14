@@ -2,24 +2,40 @@
 // row within its format's quantization, tags (model, Y-up) kept, sniffing by
 // content, and the representations a format cannot hold refused.
 
+#include "app/ModelExport.h"
 #include "checkpoint/SplatCodecs.h"
 #include "checkpoint/SplatFormats.h"
+#include "checkpoint/SplatPly.h"
 #include "checkpoint/SplatYUp.h"
+#include "core/WebpReader.h"
+#include "core/WebpWriter.h"
+#include "data/JsonWrite.h"
+#include "mesh/MeshImport.h"
+#include "external/miniz.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <random>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace fs = std::filesystem;
 using namespace spirula;
 
 static int g_failures = 0;
+#ifdef SS_SOG_TEST_HOOKS
+namespace spirula::codec {
+std::vector<std::string>& sog_texture_decodes_for_test();
+}
+#endif
+
 static void check(bool ok, const std::string& what) {
     std::printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str());
     if (!ok) g_failures++;
@@ -101,6 +117,24 @@ static bool throws(const std::function<void()>& fn) {
     return false;
 }
 
+static void add_glb_description(const std::string& path, const std::string& description) {
+    auto bytes = codec::read_file(path);
+    uint32_t json_size;
+    std::memcpy(&json_size, bytes.data() + 12, sizeof json_size);
+    const std::string_view json(reinterpret_cast<const char*>(bytes.data() + 20), json_size);
+    constexpr std::string_view asset = "\"asset\":{";
+    const size_t at = json.find(asset);
+    if (at == std::string_view::npos) throw std::runtime_error("test GLB has no asset object");
+    std::string field = "\"extras\":{\"description\":" + json_quote(description) + "},";
+    field.append((4 - field.size() % 4) % 4, ' ');
+    bytes.insert(bytes.begin() + 20 + at + asset.size(), field.begin(), field.end());
+    json_size += uint32_t(field.size());
+    const uint32_t file_size = uint32_t(bytes.size());
+    std::memcpy(bytes.data() + 8, &file_size, sizeof file_size);
+    std::memcpy(bytes.data() + 12, &json_size, sizeof json_size);
+    codec::write_file(path, bytes);
+}
+
 int main() {
     const fs::path dir = fs::temp_directory_path() / ("splat_formats_test_" + std::to_string(std::random_device{}()));
     fs::create_directories(dir);
@@ -167,6 +201,137 @@ int main() {
         } catch (const std::exception& e) {
             check(false, k.name + ": read: " + e.what());
         }
+    }
+    for (const char* name : {"tiny.sog", "tiny/meta.json"}) {
+        const std::string path = (dir / name).string();
+        const SplatCloud tiny = make_cloud(3, 1, "mip", 11);
+        SplatWriteOptions write;
+        write.format = SplatFormat::Sog;
+        write.sog_version = fs::path(path).extension() == ".sog" ? 3 : 2;
+        write_splat(tiny, path, write);
+        const SplatCloud decoded = read_splat(path);
+
+#ifdef SS_SOG_TEST_HOOKS
+        auto& sog_texture_decodes = codec::sog_texture_decodes_for_test();
+        sog_texture_decodes.clear();
+#endif
+        const auto source = app::inspect_export_source(path);
+        const std::string label = name;
+        check(source.info.format == SplatFormat::Sog && source.info.num == 3 && source.info.sh_degree == 1 &&
+                  source.primitive == "mip",
+              label + ": inspection fields");
+#ifdef SS_SOG_TEST_HOOKS
+        check(sog_texture_decodes.empty(), label + ": metadata inspection decodes " +
+                                                std::to_string(sog_texture_decodes.size()) + " textures (expected 0)");
+
+        sog_texture_decodes.clear();
+#endif
+        const auto shape = splat_shape(path);
+        check(shape.num == 3 && shape.sh_degree == 1, label + ": shape fields");
+#ifdef SS_SOG_TEST_HOOKS
+        check(sog_texture_decodes.empty(),
+              label + ": shape query decodes " + std::to_string(sog_texture_decodes.size()) + " textures (expected 0)");
+#endif
+
+#ifdef SS_SOG_TEST_HOOKS
+        sog_texture_decodes.clear();
+#endif
+        app::ExportOptions export_options;
+        export_options.output = (dir / "exported.ply").string();
+        const auto exported = app::export_model(source, export_options);
+#ifdef SS_SOG_TEST_HOOKS
+        std::sort(sog_texture_decodes.begin(), sog_texture_decodes.end());
+        const std::vector<std::string> expected_textures = {
+            "means_l.webp", "means_u.webp", "quats.webp", "scales.webp", "sh0.webp",
+            "shN_centroids.webp", "shN_labels.webp",
+        };
+        check(sog_texture_decodes == expected_textures, label + ": export decodes " +
+                                                         std::to_string(sog_texture_decodes.size()) +
+                                                         " textures (expected each of 7 once)");
+#endif
+
+        const SplatCloud rows = read_splat(export_options.output);
+        check(exported.splats == decoded.num && rows.num == decoded.num && rows.sh_degree == decoded.sh_degree &&
+                  rows.primitive == decoded.primitive && rows.means == decoded.means && rows.quats == decoded.quats &&
+                  rows.scales == decoded.scales && rows.opacities == decoded.opacities &&
+                  rows.features_dc == decoded.features_dc && rows.features_sh == decoded.features_sh,
+              label + ": exported rows match decoded SOG exactly");
+    }
+    {
+        const fs::path loose = dir / "tiny" / "meta.json";
+        const fs::path missing_texture = loose.parent_path() / "means_l.webp";
+        fs::remove(missing_texture);
+        const std::string bundled = (dir / "metadata_only.sog").string();
+        const auto meta = codec::read_file(loose.string());
+        mz_zip_archive zip{};
+        if (!mz_zip_writer_init_heap(&zip, 0, 0)) throw std::runtime_error("cannot create test SOG archive");
+        void* data = nullptr;
+        size_t size = 0;
+        const bool ok = mz_zip_writer_add_mem(&zip, "meta.json", meta.data(), meta.size(), MZ_NO_COMPRESSION) &&
+                        mz_zip_writer_finalize_heap_archive(&zip, &data, &size);
+        mz_zip_writer_end(&zip);
+        const std::unique_ptr<void, decltype(&mz_free)> bytes(data, mz_free);
+        if (!ok) throw std::runtime_error("cannot bundle test SOG metadata");
+        const auto* first = static_cast<const uint8_t*>(bytes.get());
+        codec::write_file(bundled, {first, first + size});
+
+        for (const std::string& path : {loose.string(), bundled}) {
+            const std::string label = fs::path(path).filename().string();
+            try {
+                const auto source = app::inspect_export_source(path);
+                check(source.info.num == 3 && source.info.sh_degree == 1 && source.primitive == "mip",
+                      label + ": inspection works without required textures");
+            } catch (const std::exception& e) {
+                check(false, label + ": inspection works without required textures: " + e.what());
+            }
+            const std::string expected = path == bundled ? bundled + ": SOG archive lacks means_l.webp"
+                                                        : "cannot open " + missing_texture.string();
+            try {
+                read_splat_chunks(path, 3, [](const SplatCloud&, int64_t, int64_t) {});
+                check(false, label + ": row read did not report the missing texture");
+            } catch (const std::exception& e) {
+                check(expected == e.what(), label + ": row read reports the missing texture");
+            }
+        }
+    }
+    {
+        const std::string path = (dir / "late_gaussians.glb").string();
+        const SplatCloud expected = make_cloud(3, 1, "", 11);
+        SplatWriteOptions o;
+        o.format = SplatFormat::Glb;
+        o.linear = true;
+        write_splat(expected, path, o);
+        std::string description;
+        while (description.size() <= 64 * 1024)
+            description += "The scene records a survey of the gallery and its display cases. ";
+        add_glb_description(path, description);
+        try {
+            compare(expected, read_splat(path), none, exact, "Gaussian GLB after long asset metadata");
+            check(splat_file_info(path).linear, "Gaussian GLB after long asset metadata keeps linear colour");
+        } catch (const std::exception& e) {
+            check(false, std::string("Gaussian GLB after long asset metadata: ") + e.what());
+        }
+    }
+    {
+        const std::string base = (dir / "triangle").string();
+        const std::string path = base + ".glb";
+        meshing::MeshData expected;
+        expected.V = {{0, 0, 0}, {2, 0, 0}, {0, 3, 0}};
+        expected.F = {{0, 1, 2}};
+        meshing::write_mesh(expected, meshing::MeshColorMode::None, {"glb"}, base, false);
+        auto check_triangle = [&](const std::string& label) {
+            if (sniff_splat_format(path) == SplatFormat::Glb) {
+                check(false, label + ": routed to the Gaussian reader");
+                return;
+            }
+            meshing::MeshData got;
+            std::string error;
+            check(meshing::read_mesh(path, got, error) && got.V == expected.V && got.F == expected.F,
+                  label + ": mesh geometry" + (error.empty() ? "" : ": " + error));
+        };
+        check_triangle("Plain triangle GLB");
+        add_glb_description(path, "This triangle mesh illustrates the KHR_gaussian_splatting documentation.");
+        check_triangle("Triangle GLB with the extension name in its description");
     }
     check(sniff_splat_format((dir / "loose").string()) == SplatFormat::Sog, "a SOG folder sniffs as SOG");
     {
@@ -255,11 +420,90 @@ int main() {
         refused(c, SplatFormat::Sog, "spherical-beta lobes");
     }
     {
+        for (bool binary : {false, true}) {
+            const auto path = dir / (binary ? "linear_binary.ply" : "linear_ascii.ply");
+            std::ofstream f(path, std::ios::binary);
+            f << "ply\nformat " << (binary ? "binary_little_endian" : "ascii")
+              << " 1.0\nelement vertex 4\n";
+            for (const char* p : {"x", "y", "z", "opacity_linear", "scale_0", "scale_1", "scale_2",
+                                  "rot_0", "rot_1", "rot_2", "rot_3", "f_dc_0", "f_dc_1", "f_dc_2"})
+                f << "property float " << p << "\n";
+            if (binary) f << "property float opacity\n";
+            f << "end_header\n";
+            for (float alpha : {0.f, 0.25f, 1.f, 1.4f}) {
+                const float row[] = {0, 0, 0, alpha, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0};
+                if (binary) f.write(reinterpret_cast<const char*>(row), sizeof row);
+                else { for (float v : row) f << v << ' '; f << '\n'; }
+                if (binary) { const float opacity = -4; f.write(reinterpret_cast<const char*>(&opacity), sizeof opacity); }
+            }
+            f.close();
+            check(is_splat_ply(path.string()) && sniff_splat_format(path.string()) == SplatFormat::Ply,
+                  "linear opacity PLY detection");
+            auto verify = [&](const SplatCloud& c) {
+                const float expected[] = {0.f, 0.25f, 1.f, 1.f};
+                bool ok = c.num == 4;
+                for (int i = 0; ok && i < 4; ++i)
+                    ok = std::isfinite(c.opacities[i]) && std::fabs(sigmoid(c.opacities[i]) - expected[i]) < 1e-6f;
+                return ok;
+            };
+            check(verify(read_splat(path.string())), "linear opacity PLY values and precedence");
+            check(verify(read_splat_ply_sample(path.string(), 4)), "linear opacity PLY preview");
+            int rows = 0;
+            read_splat_ply_chunks(path.string(), 2, [&](const SplatCloud& c, int64_t first, int64_t) {
+                const float expected[] = {0.f, 0.25f, 1.f, 1.f};
+                for (int i = 0; i < c.num; ++i)
+                    if (std::fabs(sigmoid(c.opacities[i]) - expected[first + i]) < 1e-6f) ++rows;
+            });
+            check(rows == 4, "linear opacity PLY chunks");
+        }
+    }
+    {
+        // splat-transform's decimated SOG v3: bytes past 204 and meta.opacity.max read as opacity 1.
+        const fs::path meta = dir / "over_one" / "meta.json", sh0 = meta.parent_path() / "sh0.webp";
+        SplatWriteOptions o;
+        o.format = SplatFormat::Sog;
+        o.sog_version = 3;
+        write_splat(make_cloud(4, 0, "", 3), meta.string(), o);
+        const auto webp = codec::read_file(sh0.string());
+        std::vector<uint8_t> rgba, encoded;
+        int w = 0, h = 0;
+        const uint8_t bytes[] = {102, 204, 230, 255};
+        bool ok = decode_webp_lossless(webp.data(), webp.size(), rgba, w, h) && w * h >= 4;
+        for (int i = 0; ok && i < 4; ++i) rgba[size_t(i) * 4 + 3] = bytes[i];
+        ok = ok && encode_webp_lossless(rgba.data(), rgba.size(), w, h, 4, encoded);
+        if (!ok) throw std::runtime_error("cannot rewrite the test SOG's sh0.webp");
+        codec::write_file(sh0.string(), encoded);
+        auto text = codec::read_file(meta.string());
+        const std::string max = "\"opacity\":{\"max\":1.5625},";
+        text.insert(text.begin() + 1, max.begin(), max.end());
+        codec::write_file(meta.string(), text);
+        try {
+            check(splat_file_info(meta.string()).num == 4, "SOG opacity above 1: inspection");
+            const SplatCloud c = read_splat(meta.string());
+            const float expected[] = {0.25f, 1.f, 1.f, 1.f};
+            bool clamped = c.num == 4;
+            for (int i = 0; clamped && i < 4; ++i)
+                clamped = std::isfinite(c.opacities[i]) && std::fabs(sigmoid(c.opacities[i]) - expected[i]) < 1e-6f;
+            check(clamped, "SOG opacity above 1 reads clamped to 1");
+        } catch (const std::exception& e) {
+            check(false, std::string("SOG opacity above 1: ") + e.what());
+        }
+    }
+    {
         std::ofstream(dir / "junk.ply") << "ply\nformat ascii 1.0\nelement vertex 1\nproperty float x\nend_header\n0\n";
-        std::ofstream(dir / "junk.glb") << "glTF....";
         check(!sniff_splat_format((dir / "junk.ply").string()), "a point cloud PLY is not a splat file");
-        check(!sniff_splat_format((dir / "junk.glb").string()), "a GLB without splats is not a splat file");
         check(!sniff_splat_format((dir / "missing.spz").string()), "a missing file is not a splat file");
+    }
+    {
+        // A run of a dataset folder named `.scan` writes `.scan_<date>.ply`.
+        const fs::path dotted = dir / "dotted";
+        fs::create_directories(dotted);
+        write_splat(make_cloud(3, 0, "", 5), (dotted / ".scan_1.ply").string(), {});
+        std::ofstream(dotted / "._.scan_1.ply", std::ios::binary) << "AppleDouble";
+        std::string found;
+        try { found = find_splat(dotted.string()).first; } catch (const std::exception&) {}
+        check(fs::path(found).filename() == ".scan_1.ply",
+              "a dot-named model is found beside its AppleDouble sidecar");
     }
 
     std::error_code ec;
