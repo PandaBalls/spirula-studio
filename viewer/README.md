@@ -50,7 +50,7 @@ plain C++17 with no CUDA dependency (see `csrc/CameraModel.h`).
     transform projection; fragments evaluate the 3D Gaussian along per-pixel
     rays, "eval3d"). 3DGS/Mip use analytic projection Jacobians with the
     conventional out-of-bounds Jacobian clipping.
-  - **Color gamut** (Rec.709 / DCI-P3 / Rec.2020 / AdobeRGB / ACEScg /
+  - **Color gamut** (Rec.709 / Rec.2020 / AdobeRGB / ProPhoto RGB / DCI-P3 / ACEScg /
     ACES2065-1) and a **linear-color** toggle, matching the training pipeline's
     `rgb_to_srgb` conventions.
   - Spherical harmonics up to degree 4, spherical-beta lobes (`sb_params_*`,
@@ -156,7 +156,8 @@ the browser sees exactly what the reconstruction pipeline sees —
   Insta360 trailer that follows the MP4, a DJI `djmd` protobuf track, a Google
   **CAMM** track, a Kandao `kvar` box, a DJI drone's **`.SRT`** flight log, or
   **EXIF GPS or exposure** in a JPEG. Each file is read on its own: drop the
-  `.SRT` to see a drone's track, not just its MP4.
+  `.SRT` to see a drone's track, not just its MP4. An Android app's logs
+  beside a phone video are read only by the trainer and the GUI.
   Anything else is skipped silently, so a folder of a few thousand mixed files
   is a reasonable thing to drop.
 - **Files stay on the machine and are never buffered whole.** The scan worker

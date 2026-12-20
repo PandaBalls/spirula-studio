@@ -42,9 +42,11 @@
 #include "app/gui/mask/MaskSession.h"
 #include "app/gui/SfmOptions.h"
 #include "app/gui/SourceList.h"
+#include "app/gui/BagProbe.h"
 #include "app/gui/SourceProbe.h"
 #include "app/gui/SourcePreview.h"
 #include "app/gui/StencilRows.h"
+#include "app/gui/StoredViews.h"
 #include "app/gui/LensTable.h"
 #include "app/gui/TelemetryProbe.h"
 #include "app/gui/Toasts.h"
@@ -107,6 +109,11 @@ public:
     // Something is moving without the user touching anything -- a render
     // playing back or being written -- so frames must keep coming.
     bool animating() const { return _compare.animating() || _images.animating() || _mask_editor.animating() || _source_view.animating(); }
+    bool gpu_work_active() {
+        return training_busy() || _runner.web_render_active() ||
+               _viewport.render_work_active() || _images.render_work_active() ||
+               _compare.render_work_active();
+    }
 
     // What a script needs to know that is not on screen as a widget: the
     // screen, what is running, what is open. A JSON object body without the
@@ -191,6 +198,11 @@ private:
                    const std::string& suggested_name = {});
 
     // ---- actions ----
+
+    static DatasetFolders saved_dataset_folders(const std::string& dir);
+    DatasetFolders resolve_dataset_folders(const std::string& dir) const;
+    void remember_dataset_folders(const DatasetFolders& f, bool save = true);
+    void forget_dataset_folders(const std::string& dir);
 
     // By value: callers pass paths out of _recent, which remember() reorders.
     // `keep_log` keeps a reconstruction handoff's build log; `seed` is the
@@ -567,6 +579,8 @@ private:
     void open_segment(const PreviewSource& src,
                       std::optional<PreviewFrame> initial = std::nullopt);
     void draw_masking_options(const MaskingPanel& p);
+    // A class model's settings, which are boxes to tick: no polarity, words or clicks.
+    void draw_class_masking();
     // The job's mask_* fields from the shared settings; `mask_enable` excepted.
     void fill_masking(PrepJob& prep) const;
     std::string resolved_worker_devices() const;
@@ -601,13 +615,26 @@ private:
     // says", which is what the one-column layout uses.
     void draw_dataset_preview(float height);
     bool preview_has_content() const;
+    // Points the run's views at the output folder: at the run making it, or
+    // else at what is on disk there.
+    void sync_run_views();
+    void load_stored_views();
+    void show_model(LiveModel m, const std::string& key);
+    // The files the match map and its pair view read.
+    struct ViewPaths {
+        std::string images, masks, features, matches, live_matches;
+    };
+    ViewPaths view_paths();
     void poll_sfm_progress();
     void poll_dense_progress();
     // Which of the three the running step implies, or -1 for none.
     int preview_for_stage();
     // Release everything the preview holds -- GL buffers, the watcher thread,
     // the snapshot. Called when the screen is left and at shutdown.
-    void reset_dataset_preview(bool sweep = true);
+    // `keep_tracks` leaves the camera tracks to a run over the same frames.
+    void reset_dataset_preview(bool sweep = true, bool keep_tracks = false);
+    // The views alone: an open mask or geometry preview stays.
+    void clear_run_views(bool keep_tracks = false);
     // "Re-run masking only" and friends: what probe_workspace already knows,
     // as the actions it implies.
     void draw_dataset_rerun(const WorkspaceState& prior);
@@ -645,8 +672,8 @@ private:
     // Every option back to what a freshly picked input would have given it.
     // The inputs, the output folder and the mask prompt are not options.
     void reset_recon_options();
-    // What one input's images are fitted with, resolved down the row list.
-    void source_lens(size_t input, std::string& model, float& focal) const;
+    // What one input's lenses are fitted with and start from, for the geometry preview.
+    PreviewLenses preview_lenses(size_t input);
     // What the output folder holds, at 1 Hz rather than per frame: the answer
     // now costs a directory scan (a Metashape export is found by extension).
     const WorkspaceState& workspace_state();
@@ -821,6 +848,8 @@ private:
     // images go into, and the default workspace.
     void refresh_sources();
     void pump_source_probes();
+    // A bag's scan into its row: its lens count, frame size and first rig.
+    void adopt_bag_scan(PrepInput& s, std::shared_ptr<const spirula::rosbag::BagScan> scan);
     void mark_source_metadata_dirty();
     void rescan_found_masks();
     // Did any input arrive with masks of its own?
@@ -1079,6 +1108,18 @@ private:
     PickSheet _picks;
     PickSheetView _picks_view;
     TrackViews _track_views;   // each video's camera-tracking pass, as it runs
+    // All of these again from what runs left on disk. Below the reels and the
+    // tracks its worker writes to, so that it is destroyed first.
+    StoredViews _stored;
+    ViewPaths _stored_at;
+    bool _stored_model_asked = false;
+    std::string _stored_model_error;
+    std::string _views_ws;        // the output folder the views are of; "" for none
+    bool _views_live = false;     // ... filled by a run of this session
+    bool _views_busy = false;     // dataset_busy(), the frame before
+    std::string _views_next;      // the folder being settled on, and since when
+    double _views_next_at = 0.0;
+    std::string _run_ws;          // the folder dataset_steps() is about
     bool _picks_pictures = false;
     std::string _picks_workspace;    // the output folder _picks was measured for
     float _picks_size = 48.0f;       // a thumbnail's width, unscaled
@@ -1122,6 +1163,7 @@ private:
     // Which view the panel shows: -1 follows the running step, otherwise the
     // one the user picked and wants to keep.
     int _preview_tab = -1;
+    int _preview_shown = -1;   // the view on screen, whoever picked it
     // The last step a run was on, so a finished run keeps showing its result.
     int _preview_last_stage = -1;
     // Stages a re-run is to redo rather than reuse, set by draw_dataset_rerun
@@ -1150,6 +1192,7 @@ private:
     // Video headers are read off the UI thread; the results are applied in
     // pump_source_probes().
     SourceProbe _source_probe;
+    mutable BagProbe _bag_probe;   // a ROS bag's scan, kept for the session; asking queues it
     bool _source_probes_ready = true;
     // The rate box's text per row, kept while it is being typed into: what is
     // in the model is a number or nothing, and the box shows a caret for the
@@ -1335,6 +1378,7 @@ private:
     void request_dense_download();
     std::pair<std::string, OwnWeightsSwitch> first_missing_own_weights(bool mask, bool feat,
                                                                        bool geom, bool dense);
+    WeightsChoice first_missing_fetched(bool mask, bool feat, bool geom);
     bool dense_model_missing() const;
     GeometryPanel _geometry_panel;
     PartitionPanel _partition_panel;
@@ -1469,9 +1513,13 @@ private:
     // Last frame's phase: a run is recorded, and its --finish-command started,
     // as it ends.
     TrainRunner::Phase _seen_phase = TrainRunner::Phase::Idle;
+    // Last frame's TrainRunner::loads_ready(): each finished parse records its folders.
+    unsigned _seen_loads = 0;
     // Where a pick of each kind last landed, so a session opens where the last
     // one left off rather than at the home directory.
     std::map<std::string, std::string> _dialog_dirs;
+    static constexpr size_t kMaxDatasetFolders = 50;
+    std::vector<DatasetFolders> _dataset_folders;
     std::string _colmap_exe = "colmap";
     std::string _ffmpeg_exe = "ffmpeg";
 
@@ -1534,8 +1582,7 @@ private:
     // in the wild. Declared once here; the run normalizes what it writes.
     bool _flip_found_masks = false;
     // What a folder of photos does on its way into the dataset. The default
-    // gives the dataset an images/ of its own, which is what makes it open
-    // again without image_dir being named by hand.
+    // keeps an images/ copy inside the dataset so it stays self-contained.
     PhotoImport _photo_import = PhotoImport::ConvertJpeg;
 
     // "Clear this project's data": what the modal is about to delete, listed

@@ -141,7 +141,8 @@ struct SfmReconSettings {
     // The Mapping table's first row (LensTable.h); later rows are kept on
     // the inputs. 0 / empty are its automatic values.
     float init_focal_px = 0.0f;       // px
-    bool init_focal_exact = false;    // ... and measured: held, not refined
+    int init_focal_exact = -1;        // 1 held, 0 refined, -1 automatic (LensPrior::exact)
+    bool init_factory = true;         // the file's lens calibration, where it has one
     // Starting distortion, "k1,k2,..." in the lens model's own order, or "^".
     std::string init_distortion;
     // Principal point offset from the frame's centre, "dx,dy" px.
@@ -237,7 +238,8 @@ inline LensPrior first_lens_prior(const SfmReconSettings& s) {
     }
     p.distortion = s.init_distortion;
     p.centre = s.init_centre;
-    p.exact = s.init_focal_exact ? 1 : -1;
+    p.exact = s.init_focal_exact;
+    p.factory = s.init_factory ? -1 : 0;
     return p;
 }
 
@@ -270,8 +272,12 @@ inline bool sequential_pairing(const SfmReconSettings& j) {
 }
 
 // What a learned frontend still has to fetch, in order; empty for SIFT with
-// brute force, and empty once both artifacts are cached.
+// brute force, and empty once both artifacts are cached or chosen.
 std::vector<PendingDownload> sfm_feature_downloads(int features, int matcher);
+// The downloadable models it reads (ALIKED, LightGlue), which a chosen file
+// can stand in for, and whether one has neither a file chosen nor its download.
+std::vector<std::string> sfm_fetched_weights(int features, int matcher);
+bool sfm_weights_missing(const std::string& id);
 // The weights files it reads that the user brings (LoMa, FlexGlue), chosen or not.
 std::vector<std::string> sfm_own_weights(int features, int matcher);
 // Everything downloaded and every own file chosen.
@@ -288,7 +294,7 @@ public:
 
     // `films` are the screen's picture reels, null for a caller with no
     // screen; they outlive the run.
-    void start(const SfmJob& job, RunFilms films = {});
+    void start(const SfmJob& job, RunFilms films = {}, MaskRecordDraft mask_draft = {});
     // Replace the settings no stage has read yet, so the screen's masking and
     // reconstruction options stay live while an earlier stage works. The
     // inputs, the output folder and the frame settings define the run and are
@@ -352,7 +358,7 @@ public:
     bool not_metric() const { return _not_metric.load(); }
 
 private:
-    void run(SfmJob job);
+    void run(SfmJob job, MaskRecordDraft mask_draft);
     // The three parts of update(), applied where the run reaches them.
     void take_reconstruction(SfmJob& job);
     void take_masking(PrepJob& prep);
@@ -373,6 +379,7 @@ private:
     sfm::Manifest build_manifest(const SfmJob& job, const PrepResult& prep);
     void append_lens_rows(const SfmJob& job, const PrepResult& prep, sfm::Manifest& man);
     static std::vector<sfm::SequenceDef> build_sequences(const SfmJob& job);
+    void append_bag_captures(const SfmJob& job, const PrepInput& in, sfm::Manifest& man);
     static std::vector<sfm::RigDef> build_rigs(const PrepJob& prep,
                                                const PrepResult* res = nullptr);
 #endif

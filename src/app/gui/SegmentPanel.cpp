@@ -3,6 +3,7 @@
 #include "app/gui/SegmentPanel.h"
 #include "i18n/catalog/Log.h"
 
+#include "app/gui/CommandPalette.h"
 #include "app/gui/Layout.h"
 #include "app/gui/MaskPrompt.h"
 #include "app/gui/MaskTint.h"
@@ -451,7 +452,7 @@ void SegmentPanel::start_job(const MaskSettings& s,
     for (const MaskClick& c : s.clicks)
         if (mine(c) && c.frame == frame.index && c.camera == camera)
             clicks.push_back(c);
-    const MaskSettings settings = s;
+    const MaskSettings settings = model.kind == MaskModelKind::Classes ? s.as_classes() : s;
     const bool frame_dirty = _frame_dirty;
     _frame_dirty = false;
 
@@ -550,8 +551,9 @@ void SegmentPanel::start_job(const MaskSettings& s,
             const std::string prompt = model.text ? settings.prompt : "";
             const std::string negative = model.text ? settings.negative_prompt : "";
             const std::string feature = model.text ? settings.feature_prompt : "";
+            const bool clicked = !clicks.empty() && model.kind != MaskModelKind::Classes;
             const bool wants_model =
-                subject || !prompt.empty() || !clicks.empty() || !feature.empty();
+                subject || !prompt.empty() || clicked || !feature.empty();
 #ifndef SS_BUILD_SAM
             (void)stencil_keeps;
             stencil_only();
@@ -1537,7 +1539,7 @@ std::vector<int> SegmentPanel::clicks_here(const MaskSettings& settings) const {
 
 bool SegmentPanel::clicks_ok() const {
 #ifdef SS_BUILD_SAM
-    return _model.kind != MaskModelKind::Subject;
+    return _model.kind != MaskModelKind::Subject && _model.kind != MaskModelKind::Classes;
 #else
     return false;
 #endif
@@ -1619,14 +1621,14 @@ void SegmentPanel::draw_tools(MaskSettings& settings, app::FrameStencil& stencil
     };
     if (ui::KeyButton(dmsg::stencil_tool_select, w, "V", _draw == DrawTool::Select))
         pick(DrawTool::Select, ToolId::Navigate);
-    ui::help_on_hover(dmsg::stencil_tool_select_help);
+    ui::help_on_hover(dmsg::stencil_tool_select_help, {ctrl_key_label()});
     ImGui::SameLine();
     // G, as the mask editor's click tool.
     ImGui::BeginDisabled(!clicks_ok());
     if (ui::KeyButton(dmsg::stencil_tool_points, w, "G", _draw == DrawTool::Points))
         pick(DrawTool::Points, ToolId::Navigate);
     ImGui::EndDisabled();
-    ui::help_on_hover_disabled(dmsg::stencil_tool_points_help);
+    ui::help_on_hover_disabled(dmsg::stencil_tool_points_help, {ctrl_key_label()});
     // The pen takes the polygon's place and its P: clicked, it draws one.
     for (int i = (int)ToolId::Box; i <= (int)ToolId::Brush; i++) {
         const ToolRow& row = tool_table()[i];
@@ -1634,7 +1636,7 @@ void SegmentPanel::draw_tools(MaskSettings& settings, app::FrameStencil& stencil
         if (row.id == ToolId::Polygon) {
             if (ui::KeyButton(mmsg::tool_pen, w, "P", _draw == DrawTool::Pen))
                 pick(DrawTool::Pen, ToolId::Navigate);
-            ui::help_on_hover(dmsg::stencil_tool_pen_help);
+            ui::help_on_hover(dmsg::stencil_tool_pen_help, {ctrl_key_label()});
             continue;
         }
         if (ui::KeyButton(tool_label(row.id), w, row.key,
@@ -1647,13 +1649,13 @@ void SegmentPanel::draw_tools(MaskSettings& settings, app::FrameStencil& stencil
     ImGui::SameLine();
     if (ui::KeyButton(mmsg::tool_path, w, "I", _draw == DrawTool::Path))
         pick(DrawTool::Path, ToolId::Navigate);
-    ui::help_on_hover(dmsg::stencil_add_path_help);
+    ui::help_on_hover(dmsg::stencil_add_path_help, {ctrl_key_label()});
 
     if (ui::RadioButton(mmsg::mode_add, !_subtract)) _subtract = false;
-    ui::help_on_hover(mmsg::mode_help);
+    ui::help_on_hover(mmsg::mode_help, {ctrl_key_label()});
     ImGui::SameLine();
     if (ui::RadioButton(mmsg::mode_subtract, _subtract)) _subtract = true;
-    ui::help_on_hover(mmsg::mode_help);
+    ui::help_on_hover(mmsg::mode_help, {ctrl_key_label()});
     ImGui::SameLine();
     ImGui::BeginDisabled(!_history.can_undo());
     if (ui::Button(mmsg::undo)) undo_step(settings, stencil, false, edited);
@@ -1963,7 +1965,7 @@ void SegmentPanel::draw_stencil(app::FrameStencil& s, bool& edited) {
             edited = true;
         }
         if (ImGui::IsItemActivated()) _history.push(before);
-        ui::help_on_hover(dmsg::stencil_shrink_help);
+        ui::help_on_hover(dmsg::stencil_shrink_help, {ctrl_key_label()});
         if (_detecting.load())
             ui::TextDisabled(dmsg::stencil_looking);
         else if (_detect_asked && !_border.found)
@@ -1997,7 +1999,7 @@ void SegmentPanel::draw_stencil(app::FrameStencil& s, bool& edited) {
 
     ImGui::Spacing();
     ui::Text(dmsg::stencil_shapes);
-    ui::help_on_hover(dmsg::stencil_shapes_help);
+    ui::help_on_hover(dmsg::stencil_shapes_help, {ctrl_key_label()});
     draw_saved_areas(s);
 
     std::vector<app::MaskShape>& shapes = scope(s).mask.shapes;
@@ -2141,9 +2143,10 @@ void SegmentPanel::draw(MaskSettings& settings, app::FrameStencil& stencil) {
         return;
     }
 
-    ui::TextDisabled(dmsg::preview_legend);
+    const bool class_model = _model.kind == MaskModelKind::Classes;
+    ui::TextDisabled(class_model ? dmsg::preview_legend_classes : dmsg::preview_legend);
     if (_model.text && _model.kind != MaskModelKind::Subject && !_model.empty() &&
-        !settings.feature_prompt.empty())
+        !(class_model ? settings.feature_classes : settings.feature_prompt).empty())
         ui::TextDisabled(dmsg::preview_legend_features);
     ImGui::Separator();
 
@@ -2163,8 +2166,22 @@ void SegmentPanel::draw(MaskSettings& settings, app::FrameStencil& stencil) {
     // box means "take this out" or "this is the subject" depending on the
     // radio, and a label that does not follow the switch reads as a bug.
     // Stacked, not side by side: at this panel width the second label clips.
-    int polarity = settings.keep_subject ? 1 : 0;
     const bool subject = _model.kind == MaskModelKind::Subject;
+    if (_model.kind == MaskModelKind::Classes) {
+        // Boxes to tick, all of them removed: the model reads no words and no click.
+        ui::Text(dmsg::preview_what_removed);
+        edited |= draw_class_picks(settings.classes, mask_class_subjects());
+        ImGui::Spacing();
+        edited |= draw_margin_slider(settings.dilate_ratio, settings.shrink_ratio, false, -1.0f,
+                                     /*inline_label=*/false);
+        ImGui::Spacing();
+        ui::Text(dmsg::mask_features_only);
+        ui::help_on_hover(dmsg::preview_features_only_help);
+        ImGui::PushID("features");
+        edited |= draw_class_picks(settings.feature_classes, mask_feature_class_subjects());
+        ImGui::PopID();
+    } else {
+    int polarity = settings.keep_subject ? 1 : 0;
     if (subject) {
         if (ui::RadioButton(dmsg::mask_subject_keep, polarity == 1)) polarity = 1;
         if (ui::RadioButton(dmsg::mask_subject_remove, polarity == 0)) polarity = 0;
@@ -2249,6 +2266,7 @@ void SegmentPanel::draw(MaskSettings& settings, app::FrameStencil& stencil) {
     ImGui::Spacing();
     ImGui::Separator();
     draw_objects(settings, stencil, edited);
+    }
     }
 #endif
 

@@ -27,6 +27,8 @@ inline constexpr int kNumModelParts = 4;
 // finished under the record's fields.
 inline constexpr const char* kMadeFeatures = "features";
 inline constexpr const char* kMadeMatches = "matches";
+// ... of the masks step: it finished and had nothing to write (a border found nowhere).
+inline constexpr const char* kMadeNoMasks = "none";
 
 // A stage kept although the plan would make it again, or made again although
 // it would be kept. Honoured only where StepPlan::lock allows.
@@ -196,10 +198,12 @@ std::string describe_changes(const std::vector<FieldChange>& changes);
 // What a runner writes into the record around a step it runs.
 class StepRecorder {
 public:
-    StepRecorder(std::string workspace, const DatasetRecord& rec);
+    StepRecorder(std::string workspace, const DatasetRecord& rec, MaskRecordDraft mask_draft = {});
     // Marks the step started -- an interruption leaves it incomplete -- under
     // a new id that the steps after it are made from.
     void begin(Step s, StepFields fields, std::vector<std::string> made = {});
+    // Also records the drawings, clicks and settings the masks are made from.
+    void begin_masks(const PrepJob& job);
     // Adds to the open step's StepRecord::made: for the model, a stage that
     // finished under its fields (kMade*), which an interrupted run may reuse.
     void note(Step s, const std::string& made);
@@ -208,7 +212,9 @@ public:
     const std::string& id(Step s) const { return _ids[(int)s]; }
 
 private:
+    StepRecord& open(Step s, StepFields fields, std::vector<std::string> made = {});
     std::string _ws;
+    MaskRecordDraft _mask_draft;
     std::string _ids[kNumSteps];
     StepRecord _open[kNumSteps];
 };

@@ -10,14 +10,12 @@
 #include "core/Tensor.h"
 
 #include "kernels/background/BackgroundSphericalHarmonics.cuh"
-#include "kernels/bilagrid/BilagridUtils.cuh"
 #include "kernels/densify/Densify.cuh"
 #include "kernels/optim/FusedProjectionBwdOptim.cuh"
 #include "kernels/loss/FusedSSIM.cuh"
 #include "kernels/tile/IntersectTile.cuh"
 #include "kernels/optim/Optimizer.cuh"
 #include "kernels/loss/PerPixelLoss.cuh"
-#include "kernels/loss/PerSplatLoss.cuh"
 #include "kernels/pixelwise/PixelWise.cuh"
 #include "primitives/Primitive.cuh"
 #include "engine/EngineConfig.h"
@@ -158,8 +156,8 @@ struct ForwardCache {
     DeviceVector<int32_t>             camera_ids;
     DeviceVector<int32_t>             gaussian_ids;
     DeviceTensor2D<uint2>             aabb;         // [nnz,1] or [C,N]; core/AabbQuant.cuh
-    std::vector<DeviceTensorFloatND>  splats_w;
-    std::vector<DeviceTensorFloatND>  splats_s;
+    std::vector<DeviceTensorFloat2D>  splats_w;
+    std::vector<DeviceTensorFloat2D>  splats_s;
     DeviceTensor3D<int32_t>           tile_offsets;
     DeviceVector<int32_t>             flatten_ids;
     // Binning granularity the forward chose (core/Common.cuh). The backward
@@ -214,14 +212,14 @@ struct ForwardCache {
     // Screen-space gradient handed from rasterize_*_bwd. The default path
     // consumes this immediately inside projection_*_backward; the fused
     // projection-bwd+optim path stashes it here for the optim step.
-    std::vector<DeviceTensorFloatND>  v_splats_s;
+    std::vector<DeviceTensorFloat2D>  v_splats_s;
 };
 
 // Training ground truth (re-copied each batch).
 struct GTData {
     // [B, H, W, 3] in the form it was decoded in when that needs no colour
     // conversion, else float32 (core/PixelFormat.h); never widened in place.
-    TorchTensorView        rgb;
+    BufferView<4>           rgb;
     DeviceTensor3D<float>   depth;
     DeviceTensor3D<float3>  normal;
     DeviceTensor3D<uint8_t> alpha;
@@ -611,7 +609,7 @@ struct CalibWarpState {
     DeviceTensor2D<float> grad, hess; // [C, ...] for the step's images
     int64_t zeroed_rows = 0;
     // While gt points at the warped copies: the step's own ground truth.
-    TorchTensorView src_gt;
+    BufferView<4> src_gt;
     DeviceTensor3D<float>   src_depth;
     DeviceTensor3D<float3>  src_normal;
     DeviceTensor3D<uint8_t> src_alpha;
@@ -752,6 +750,9 @@ struct EngineState {
     // for the VRAM forecast: what the intersector's bands are cut from.
     int64_t isect_peak_pairs = 0, isect_peak_count = 0;
     int64_t isect_last_count = 0;   // the last forward's
+    // The same for training steps' forwards alone (engine_train_step_managed).
+    bool    in_train_step = false;
+    int64_t isect_train_pairs = 0, isect_train_count = 0, isect_train_last = 0;
     // Keyed by (width << 32 | height): a viewport render at another
     // resolution measures another footprint and must not retune training's.
     // Search: docs/notes/binning-tile-size.md.
@@ -787,7 +788,7 @@ struct EngineState {
         // The pool and the pair peak as a finer trial found them: what a
         // rejected one hands back (DevicePool::arena_release).
         DevicePool::ArenaMark mark;
-        int64_t mark_isects = 0;
+        int64_t mark_isects = 0, mark_train_isects = 0;
         // A training step bins at this size, so the search owns it; until
         // then renders use kMacroLog2Render.
         bool searched = false;

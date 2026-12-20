@@ -3,7 +3,9 @@
 // content rather than by extension: a GoPro `gpmd` track (GPMF), the Insta360
 // trailer after the MP4, a DJI `djmd` track (protobuf, field numbers per
 // proto; an Xtra 360 names it `xtmd`), a CAMM track, a Kandao `kvar` box, or
-// a DJI drone's .SRT subtitles (core/DjiSrt.h), also read beside a video.
+// a DJI drone's .SRT subtitles (core/DjiSrt.h), also read beside a video, a
+// sensor log (core/SensorLog.h) a ROS bag's camera topic was given, or the
+// logs an Android capture app writes beside its video (core/AndroidCapture.h).
 //
 // map/SensorGauge.h consumes it through core/SensorTimeline.h;
 // `sfm_telemetry_test FILE` prints what a file carries. Only the sample
@@ -57,7 +59,9 @@ struct TelemetryExposure {
     bool has_ev = false;
 };
 
-enum class TelemetryCarrier { None, Gpmf, Insta360, DjiDvtm, Camm, Kandao, DjiSrt };
+enum class TelemetryCarrier {
+    None, Gpmf, Insta360, DjiDvtm, Camm, Kandao, DjiSrt, SensorLog, OpenCameraSensors, VideoImuCapture, AiCapture
+};
 const char* telemetry_carrier_name(TelemetryCarrier c);
 // The same as one lowercase word, for files a program reads: "gpmf", "dji", ...
 const char* telemetry_carrier_token(TelemetryCarrier c);
@@ -86,6 +90,10 @@ struct Telemetry {
     // Up in the frame the attitude maps sensor vectors into, when the carrier
     // says so; zero when it does not. Only read with no accelerometer.
     double attitude_world_up[3] = {0, 0, 0};
+    // The attitude's sense where the carrier states it: +1 it maps sensor
+    // vectors into the world, -1 the reverse; 0 for the accelerometer to tell.
+    int attitude_sense = 0;
+    std::vector<TelemetryVec> position;   // metres, in the attitude's world: an odometry's
     std::vector<TelemetryGps> gps;
     size_t gps_zero = 0;   // samples at 0, 0 -- a receiver with no fix -- dropped on read
     std::vector<TelemetryExposure> exposure;  // not sensor data: empty() ignores it
@@ -109,9 +117,9 @@ inline double telemetry_frame_time(const std::vector<double>& stamps, double fps
     return stamps.back() + (double)(index - (int64_t)stamps.size() + 1) / fps;
 }
 
-// False with `error` when the file cannot be opened or is not a container this
-// reads; one carrying no telemetry reads as empty, carrier None. By path, a
-// video with no GPS takes GPS and exposure from `<stem>.SRT` beside it.
+// False with `error` when the file is unreadable or not a container this reads;
+// one carrying no telemetry reads as empty. By path, a video takes an Android
+// app's logs beside it if it has no telemetry, and a <stem>.SRT if no GPS.
 bool telemetry_read(const std::string& path, Telemetry& out, std::string& error);
 
 bool telemetry_read(const uint8_t* data, size_t size, Telemetry& out, std::string& error);

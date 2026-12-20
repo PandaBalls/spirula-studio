@@ -20,8 +20,11 @@ runs.
 `<workspace>/.spirula-dataset.json` (`DatasetRecord.h`) holds two things:
 
 - **The panel's settings** -- the preset field table plus the input rows
-  (lens per row, rate, rig, order, clicks) -- kept once as the last run
-  started and once per step as the run that *made* that step started. Reading
+  (lens per row, rate, rig, order, drawn areas, clicks) -- kept once as the
+  last run started and once per step as the run that *made* that step started.
+  The masks' copy is written when the run starts making masks, not when it is
+  launched: a run stopped before then, or paused to review its frames, leaves
+  the drawing and settings the masks on disk were made with. Reading
   merges them by step: a setting that feeds the reconstruction is taken from
   the run that built the reconstruction, so a run that kept the model with
   other settings on screen does not speak for it. Which step a preset key
@@ -104,7 +107,7 @@ Per step, in order, the first that applies:
 | the reconstruction is made again | -- | -- | -- | redo |
 | no record | **redo, ask**¹ | reuse | reuse | check maps, add what is missing² |
 | made from an older output of the step before | -- | redo | redo | redo |
-| record incomplete, same fields | finish | finish | finish | finish |
+| record incomplete, same fields | finish | finish⁴ | finish | finish |
 | video frames with no timing, record incomplete | redo³ | -- | -- | -- |
 | fields differ | **redo, ask** | redo | **redo, ask** | redo |
 | same fields | reuse | reuse | reuse | reuse, or add kinds |
@@ -115,6 +118,9 @@ Dataset images and photographs read in place are reused by the first row.
 ³ An extraction that was interrupted: a video's frames cannot be told finished
 from half written, so they are made again -- without asking, since nothing
 finished is lost. The list says "the last run was interrupted".
+⁴ Unless the interrupted run was replacing older masks (`StepRecord::replaces`):
+resuming skips masks already on disk, and some of them would be the old ones.
+They are all made again, and the list says "the last run was interrupted".
 
 "Ask" is the confirmation before the run: frames re-extracted or a
 reconstruction rebuilt that nobody asked to redo. It names those steps with
@@ -220,6 +226,14 @@ with the new ones, but not by enough to spend the hour, and "Reconstruct
 again" is one tick away. The fields that say whether masks reach the
 reconstruction at all are soft for the same reason.
 
+The record keeps each input's drawn areas exactly as drawn: shapes, image,
+fisheye border and shrink, per-camera lists, and each row's follow and
+shared-circle choices. A lens border generated from a 360 file's lens choice is
+not kept; it comes back from the restored choice. A record from before drawings
+were kept restores none of them, so its masks read as made with other settings
+until the same areas are drawn again, and it takes the drawing only when masks
+are next made.
+
 Mask files are also written only when their bytes change, so a pass that
 produces the same mask -- the border stencil applied again -- leaves its
 modification time alone, and with it every feature file `spirula sfm` would
@@ -313,3 +327,32 @@ it. Re-derived on an edit of a row after a run, it would move the output to
 `<name>_dataset_2`, and the next run would start from nothing. So while the
 inputs still name the folder (`workspace_named_by()`), it stays. A fresh session still starts a new folder
 beside an existing one; pointing the output at the old one is how to update it.
+
+## What the run pane shows
+
+The views in the right-hand column (frames, masks, features, match map, model,
+camera track, depth and normals) belong to the output folder, not to the run
+that filled them. `GuiApp::sync_run_views()` moves them when the panel settles
+on another folder, and `StoredViews` fills them from what is on disk there:
+
+| view | from |
+|---|---|
+| frames, masks | the image and mask folders the record names |
+| features | the images that have a file in `features/` |
+| match map | `matches.bin`, else `.progress/pairs.bin` |
+| model | the reconstruction, else the mapper's last snapshot in `.progress/` |
+| camera track | `tracks/*.track`, with the map points in the `.trackmap` beside each |
+| depth and normals | `normals/` and `depths/` |
+
+A folder with none of the run's own files in it shows nothing. The folders are
+listed on a worker, and pictures are read as they are looked at; the model is
+read only when its view is first opened, since a large one takes seconds.
+
+A run that keeps the frames keeps the camera track too, from this session or
+from disk, so a run cancelled at the masks and started again still has it. When
+a run ends, the views it had no need to fill are filled the same way.
+
+Not kept, and so not shown again: the motion curves, and what the blur rule
+measured (Sharpness). The features and the match map are gone as well where the
+intermediate files are not kept. A track from before `.trackmap` files shows
+its path and its frames without the points.

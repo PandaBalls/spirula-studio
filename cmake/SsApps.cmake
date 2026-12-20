@@ -144,6 +144,10 @@ list(APPEND SS_TOOL_SOURCES
      ${SS_SRC}/app/DepthPng.cpp)
 list(APPEND SS_TOOL_DEFS SS_TOOL_E57=1)
 
+# ---- what a ROS bag holds: host only, both backends ----
+list(APPEND SS_TOOL_SOURCES ${SS_SRC}/app/cli/rosbag_main.cpp)
+list(APPEND SS_TOOL_DEFS SS_TOOL_ROSBAG=1)
+
 # ---- fiducial marker tool: detect, align, crop ----
 list(APPEND SS_TOOL_SOURCES ${SS_SRC}/app/cli/marker_main.cpp)
 list(APPEND SS_TOOL_DEFS SS_TOOL_MARKER=1)
@@ -158,7 +162,8 @@ if(SS_BUILD_SFM)
     # nothing with the training engine.
     list(APPEND SS_TOOL_SOURCES
          ${SS_SRC}/app/cli/sfm_main.cpp
-         ${SS_SRC}/app/cli/sfm_ba.cpp)
+         ${SS_SRC}/app/cli/sfm_ba.cpp
+         ${SS_SRC}/app/TrackFile.cpp)
     list(APPEND SS_TOOL_DEFS SS_TOOL_SFM=1)
     list(APPEND SS_TOOL_LIBS ss_sfm)
 endif()
@@ -186,6 +191,7 @@ if(SS_BUILD_SAM)
          ${SS_SRC}/app/cli/sam_main.cpp
          ${SS_SRC}/app/cli/sam_extract.cpp
          ${SS_SRC}/app/FrameExtract.cpp
+         ${SS_SRC}/app/BagDecode.cpp
          ${SS_SRC}/app/FrameDecodeFfmpeg.cpp
          ${SS_SRC}/app/FfmpegVideo.cpp
          ${SS_SRC}/app/Pano360Probe.cpp)
@@ -214,7 +220,7 @@ if(SS_BUILD_SAM)
     list(APPEND SS_TOOL_DEFS SS_TOOL_GEOMETRY=1)
     list(APPEND SS_TOOL_SOURCES ${SS_SRC}/app/DenseProcessing.cpp)
     list(APPEND SS_TOOL_DEFS SS_HAVE_ROMA=1)
-    list(APPEND SS_TOOL_LIBS ss_metric3d ss_moge ss_marigold ss_roma)
+    list(APPEND SS_TOOL_LIBS ss_metric3d ss_moge ss_marigold ss_ssnet ss_roma)
 
     # ---- LPIPS in the eval pass, installed into TrainerCore by Main.cpp ----
     list(APPEND SS_TOOL_SOURCES ${SS_SRC}/app/EvalLpips.cpp)
@@ -239,7 +245,11 @@ if(SS_BUILD_GUI)
     FetchContent_Declare(glfw
         GIT_REPOSITORY https://github.com/glfw/glfw.git
         GIT_TAG        3.5.1
-        GIT_SHALLOW    TRUE)
+        GIT_SHALLOW    TRUE
+        # Wayland crashed in the cursor timer when the seat lost its pointer.
+        PATCH_COMMAND  ${CMAKE_COMMAND} -DSS_GIT=${GIT_EXECUTABLE}
+                       -DSS_PATCH=${SS_ROOT}/cmake/patches/glfw-wayland-pointer-removal.patch
+                       -P ${SS_ROOT}/cmake/ApplyPatch.cmake)
     FetchContent_Declare(imgui
         GIT_REPOSITORY https://github.com/ocornut/imgui.git
         GIT_TAG        v1.92.8
@@ -445,6 +455,7 @@ if(SS_SEPARATE_TOOLS)
             "SS_TOOL_SFM=1" "ss_sfm;ss_inference_worker")
     endif()
     if(SS_BUILD_SAM)
+        _ss_expand_section(rosbag _rosbag_src)
         set(_sam_src ${SS_SRC}/app/cli/sam_main.cpp ${SS_SRC}/app/CubeLut.cpp
                      ${SS_SRC}/app/LogLuts.cpp
                      ${SS_SRC}/app/FrameMask.cpp
@@ -453,8 +464,9 @@ if(SS_SEPARATE_TOOLS)
                      ${SS_SRC}/app/FrameLook.cpp ${SS_SRC}/app/FrameMotion.cpp
                      ${SS_SRC}/app/FrameSharpness.cpp ${SS_SRC}/app/Pano360.cpp
                      ${SS_SRC}/app/cli/sam_extract.cpp ${SS_SRC}/app/FrameExtract.cpp
+                     ${SS_SRC}/app/BagDecode.cpp
                      ${SS_SRC}/app/FrameDecodeFfmpeg.cpp ${SS_SRC}/app/FfmpegVideo.cpp
-                     ${SS_SRC}/app/Pano360Probe.cpp)
+                     ${SS_SRC}/app/Pano360Probe.cpp ${_rosbag_src})
         set(_sam_lib ss_mask_worker ss_sam ss_blur ss_license)
         if(SS_ENABLE_PATENTED)
             list(APPEND _sam_src ${SS_SRC}/app/FrameDecodeVulkan.cpp)
@@ -479,6 +491,8 @@ foreach(test_src ${SS_CORE_TESTS})
     ss_configure_app(${test_name})
 endforeach()
 
+add_test(NAME rosbag_test COMMAND rosbag_test)
+set_tests_properties(rosbag_test PROPERTIES LABELS "cpu;headless" TIMEOUT 60)
 add_test(NAME security_colmap_binary_extent COMMAND security_colmap_binary_extent)
 set_tests_properties(security_colmap_binary_extent PROPERTIES LABELS "cpu;headless" TIMEOUT 15)
 
@@ -511,7 +525,8 @@ if(SS_BUILD_SAM)
         ${SS_SRC}/app/GeometryModel.cpp
         ${SS_SRC}/app/GeometryWarp.cpp)
     ss_configure_app(geometry_model_budget_test)
-    target_link_libraries(geometry_model_budget_test PRIVATE ss_moge ss_metric3d ss_marigold)
+    target_link_libraries(geometry_model_budget_test PRIVATE ss_moge ss_metric3d ss_marigold
+                                                              ss_ssnet)
 endif()
 
 # .cube parsing and the tetrahedral map: a wrong colour is silent too.
@@ -719,6 +734,13 @@ ss_configure_app(ffmpeg_probe_test)
 # dataset run are kept or redone, and the preset serializers. Named rather
 # than globbed -- each such test names its own sources.
 if(SS_BUILD_GUI)
+    add_executable(gui_frame_pacing_test ${SS_SRC}/app/gui/tests/gui_frame_pacing_test.cpp)
+    target_include_directories(gui_frame_pacing_test PRIVATE ${SS_SRC})
+    target_compile_features(gui_frame_pacing_test PRIVATE cxx_std_17)
+    target_compile_options(gui_frame_pacing_test PRIVATE ${SPLAT_CXX_FLAGS})
+    add_test(NAME gui_frame_pacing_test COMMAND gui_frame_pacing_test)
+    set_tests_properties(gui_frame_pacing_test PROPERTIES LABELS "cpu;headless" TIMEOUT 10)
+
     add_executable(command_argv_test
         ${SS_SRC}/app/gui/tests/command_argv_test.cpp)
     ss_configure_app(command_argv_test)
@@ -920,6 +942,28 @@ if(SS_BUILD_GUI)
         ${SS_FILM_REEL_SOURCES})
     ss_configure_app(dataset_prep_test)
 
+    # SS_TOOL_SFM on the loader's own files alone: DatasetPrep.cpp would want
+    # the telemetry readers with it, and ss_sfm brings the video decoder.
+    add_library(stored_views_core OBJECT
+        ${SS_SRC}/app/gui/StoredViews.cpp
+        ${SS_SRC}/app/gui/SfmProgress.cpp
+        ${SS_SRC}/app/TrackFile.cpp
+        ${SS_SRC}/sfm/core/Progress.cpp
+        ${SS_SRC}/sfm/slam/Trajectory.cpp)
+    ss_configure_app(stored_views_core)
+    target_compile_definitions(stored_views_core PRIVATE SS_TOOL_SFM=1)
+    get_target_property(SS_STORED_VIEWS_TEST_SOURCES dataset_prep_test SOURCES)
+    list(REMOVE_ITEM SS_STORED_VIEWS_TEST_SOURCES
+        ${SS_SRC}/app/gui/tests/dataset_prep_test.cpp
+        ${SS_SRC}/app/gui/SfmProgress.cpp)
+    add_executable(stored_views_test
+        ${SS_SRC}/app/gui/tests/stored_views_test.cpp
+        ${SS_STORED_VIEWS_TEST_SOURCES}
+        $<TARGET_OBJECTS:stored_views_core>)
+    ss_configure_app(stored_views_test)
+    add_test(NAME stored_views_test COMMAND stored_views_test)
+    set_tests_properties(stored_views_test PROPERTIES LABELS "cpu;headless" TIMEOUT 60)
+
     if(SS_BUILD_SAM)
         get_target_property(SS_DATASET_PREP_TEST_SOURCES dataset_prep_test SOURCES)
         list(REMOVE_ITEM SS_DATASET_PREP_TEST_SOURCES
@@ -929,6 +973,7 @@ if(SS_BUILD_GUI)
             ${SS_DATASET_PREP_TEST_SOURCES}
             ${SS_SRC}/app/AppPaths.cpp
             ${SS_SRC}/app/FrameExtract.cpp
+            ${SS_SRC}/app/BagDecode.cpp
             ${SS_SRC}/app/FrameDecodeFfmpeg.cpp)
         ss_configure_app(dataset_prep_streaming_test)
         target_compile_definitions(dataset_prep_streaming_test PRIVATE
@@ -936,6 +981,9 @@ if(SS_BUILD_GUI)
         target_link_libraries(dataset_prep_streaming_test PRIVATE ss_mask_worker ss_sam ss_blur)
         add_test(NAME dataset_mask_resume_complete_test COMMAND dataset_prep_streaming_test --complete-only)
         set_tests_properties(dataset_mask_resume_complete_test PROPERTIES LABELS "cpu;headless" TIMEOUT 30)
+        add_test(NAME dataset_rosbag_extract_test COMMAND dataset_prep_streaming_test --rosbag-only)
+        set_tests_properties(dataset_rosbag_extract_test PROPERTIES
+            LABELS "vulkan;headless" TIMEOUT 60 SKIP_RETURN_CODE 77)
         if(SS_ENABLE_PATENTED)
             target_sources(dataset_prep_streaming_test PRIVATE
                 ${SS_SRC}/app/FrameDecodeVulkan.cpp)

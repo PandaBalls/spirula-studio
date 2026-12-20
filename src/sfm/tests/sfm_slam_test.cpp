@@ -266,6 +266,36 @@ static void testBundle() {
     check(std::fabs(res.focal_scale * 1.15 - 1.0) < 0.02,
           "a focal 15 % long is scaled back to within 2 % (" + std::to_string(res.focal_scale) + ")");
 
+    // One thread or the whole pool: the same bits, whatever the solve is asked for.
+    std::vector<uint8_t> some_held(truth.points.size(), 0);
+    for (size_t p = 0; p < some_held.size(); p += 7) some_held[p] = 1;
+    for (const bool focal : {false, true}) {
+        LocalBundleOptions to;
+        to.max_iterations = 8;
+        to.held = &some_held;
+        to.refine_focal = focal;
+        to.camera = &wrong;
+        Scene one_thread, pooled;
+        perturbed(one_thread, 0.03, 9);
+        pooled = one_thread;
+        to.threads = 1;
+        const LocalBundleResult a = solveLocalBundle(one_thread.frames, one_thread.points, focal ? wobs : obs, {pr}, to);
+        to.threads = 0;
+        const LocalBundleResult b = solveLocalBundle(pooled.frames, pooled.points, focal ? wobs : obs, {pr}, to);
+        bool same = a.ok && b.ok && a.iterations == b.iterations && a.cost_before == b.cost_before &&
+                    a.cost_after == b.cost_after && a.focal_scale == b.focal_scale && a.error == b.error;
+        for (size_t f = 0; f < truth.frames.size(); f++) {
+            const Vec3 &p = one_thread.frames[f].c, &q = pooled.frames[f].c;
+            same = same && one_thread.frames[f].R == pooled.frames[f].R && p.x == q.x && p.y == q.y && p.z == q.z;
+        }
+        for (size_t i = 0; i < truth.points.size(); i++) {
+            const Vec3 &p = one_thread.points[i], &q = pooled.points[i];
+            same = same && p.x == q.x && p.y == q.y && p.z == q.z;
+        }
+        check(same && a.cost_after < a.cost_before,
+              std::string("the pool gives one thread's answer to the bit") + (focal ? ", focal refined" : ""));
+    }
+
     // One pose against the fixed points.
     BundleFrame one = truth.frames[5];
     one.R = mul(so3Exp(Vec3{0.01, -0.02, 0.01}), one.R);
@@ -1360,15 +1390,19 @@ static void testAlongSequence() {
     CameraSetup cs;
     cs.cameras[1] = Camera::defaultFor(1, 640, 480, 500, CamModel::Radial);
     cs.cameras[2] = Camera::defaultFor(2, 640, 480, 420, CamModel::Radial);
-    cs.focal_given = cs.focal_known = {1, 2};
+    cs.cameras[3] = Camera::defaultFor(3, 640, 480, 450, CamModel::Radial);
+    cs.focal_given = cs.focal_known = {1, 2, 3};
     cs.held = {2};
-    cs.ids = {1, 2};
+    cs.focal_from[1] = FocalFrom::Track;
+    cs.ids = {1, 2, 3};
     MatchesDatabase mdb;
-    mdb.images.resize(2);
+    mdb.images.resize(3);
     storeCameraSetup(mdb, cs);
     CameraSetup back;
     check(loadCameraSetup(mdb, back) && back.held == cs.held && back.focal_known == cs.focal_known,
           "a camera given as exact is still held after the match database");
+    check(back.focal_from.at(1) == FocalFrom::Track && back.focal_from.at(3) == FocalFrom::Unrecorded,
+          "where a focal came from survives the match database");
 }
 
 // A video cut out of a longer recording keeps the whole sensor log: where it

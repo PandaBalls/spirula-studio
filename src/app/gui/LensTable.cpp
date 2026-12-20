@@ -2,6 +2,7 @@
 
 #include "app/gui/SfmRunner.h"
 #include "data/ImageDiscovery.h"
+#include "data/rosbag/BagScan.h"
 #include "i18n/catalog/Dataset.h"
 
 #ifdef SS_TOOL_SFM
@@ -17,6 +18,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <map>
+#include <memory>
+#include <optional>
 #include <tuple>
 
 namespace dmsg = spirula::i18n::msg::dataset;
@@ -38,20 +42,23 @@ int cam_track(const std::string& dir) {
     return end && *end == '\0' && t >= 0 ? (int)t : -1;
 }
 
+// The coefficients are in COLMAP's order, after its focal(s) and centre.
 struct ModelCoeffs {
     const char* model;
     int count;
     const char* names;
+    int colmap_id;
+    int focals;
 };
 constexpr ModelCoeffs kCoeffs[] = {
-    {"opencv", 4, "k1, k2, p1, p2"},
-    {"pinhole", 0, ""},
-    {"simple-pinhole", 0, ""},
-    {"radial", 2, "k1, k2"},
-    {"full-opencv", 8, "k1, k2, p1, p2, k3, k4, k5, k6"},
-    {"opencv-fisheye", 4, "k1, k2, k3, k4"},
-    {"thin-prism-fisheye", 8, "k1, k2, p1, p2, k3, k4, sx1, sy1"},
-    {"equirectangular", 0, ""},
+    {"opencv", 4, "k1, k2, p1, p2", 4, 2},
+    {"pinhole", 0, "", 1, 2},
+    {"simple-pinhole", 0, "", 0, 1},
+    {"radial", 2, "k1, k2", 3, 1},
+    {"full-opencv", 8, "k1, k2, p1, p2, k3, k4, k5, k6", 6, 2},
+    {"opencv-fisheye", 4, "k1, k2, k3, k4", 5, 2},
+    {"thin-prism-fisheye", 8, "k1, k2, p1, p2, k3, k4, sx1, sy1", 10, 2},
+    {"equirectangular", 0, "", -1, 0},
 };
 
 const ModelCoeffs* coeffs_of(const std::string& model) {
@@ -124,6 +131,19 @@ const char* lens_coefficient_names(const std::string& model) {
     return c ? c->names : "";
 }
 
+bool lens_colmap_camera(const std::string& model, double focal, double cx, double cy,
+                        const std::vector<double>& coeffs, int& id, std::vector<double>& params) {
+    const ModelCoeffs* c = coeffs_of(model);
+    if (!c || c->colmap_id < 0) return false;
+    id = c->colmap_id;
+    params.assign((size_t)c->focals, focal);
+    params.push_back(cx);
+    params.push_back(cy);
+    for (int i = 0; i < c->count; i++)
+        params.push_back(i < (int)coeffs.size() ? coeffs[(size_t)i] : 0.0);
+    return true;
+}
+
 std::string PhotoGroup::key() const {
     return dir + "|" + std::to_string(width) + "x" + std::to_string(height) + "|" + exif_camera + "|" +
            std::to_string(rank);
@@ -175,8 +195,10 @@ PhotoScan scan_photo_groups(const std::string& dir, bool turn) {
     out.collection = cs.mode_switched;
     std::map<uint32_t, PhotoGroup> by_id;
     std::map<uint32_t, std::vector<double>> focals;
+    std::map<uint32_t, std::vector<std::string>> paths;
     for (size_t i = 0; i < images.size(); i++) {
         PhotoGroup& g = by_id[cs.ids[i]];
+        paths[cs.ids[i]].push_back(files[file_of[i]].lexically_normal().generic_string());
         if (g.images++ == 0) {
             g.dir = sfm::detail::parentPath(images[i].name);
             g.width = feats[i].width;
@@ -193,6 +215,9 @@ PhotoScan scan_photo_groups(const std::string& dir, bool turn) {
         }
     }
     for (auto& [id, g] : by_id) {
+        auto& members = paths[id];
+        std::sort(members.begin(), members.end());
+        g.members = std::make_shared<const std::vector<std::string>>(std::move(members));
         std::vector<double>& f = focals[id];
         if (!f.empty()) {
             std::sort(f.begin(), f.end());
@@ -221,6 +246,30 @@ PhotoScan scan_photo_groups(const std::string& dir, bool turn) {
     return out;
 }
 
+const PreviewLens& preview_lens_for_frame(const std::vector<PreviewLens>& lenses,
+                                          const std::string& folder, const std::string& path) {
+    const std::string photo = fs::path(path).lexically_normal().generic_string();
+    const PreviewLens* best = &lenses.front();
+    long best_score = -1;
+    for (const PreviewLens& lens : lenses) {
+        if (lens.photos) {
+            if (std::binary_search(lens.photos->begin(), lens.photos->end(), photo))
+                return lens;
+            continue;
+        }
+        const size_t n = lens.folder.size();
+        const bool holds = n == 0 || folder == lens.folder ||
+                           (folder.size() > n && folder.compare(0, n, lens.folder) == 0 &&
+                            folder[n] == '/');
+        const long score = (long)n * 2 + (lens.has_start ? 1 : 0);
+        if (holds && score > best_score) {
+            best = &lens;
+            best_score = score;
+        }
+    }
+    return *best;
+}
+
 std::vector<LensRow> lens_rows(const std::vector<PrepInput>& inputs,
                                const app::Pano360Options& pano,
                                const std::string& camera_model, const PhotoGroupLookup& photos,
@@ -232,7 +281,9 @@ std::vector<LensRow> lens_rows(const std::vector<PrepInput>& inputs,
         const CameraGroup& g = groups[i];
         const PrepInput& in = inputs[g.input];
         if (in.pano360.valid() && input_pano(pano, in).mode != app::Pano360Mode::Off) continue;
-        if (lens_coefficient_count(models[i]) < 0 || models[i] == "equirectangular") continue;
+        // A panorama has no intrinsics to start; a bag's cameras each have their own model.
+        auto fitted = [](const std::string& m) { return lens_coefficient_count(m) >= 0 && m != "equirectangular"; };
+        if (!fitted(models[i]) && !(in.is_bag && !lens_dirs(pano, in).empty())) continue;
         LensRow r;
         r.input = g.input;
         r.sub = g.sub;
@@ -268,8 +319,9 @@ std::vector<LensRow> lens_rows(const std::vector<PrepInput>& inputs,
         for (const std::string& d : dirs) {
             r.lens = d;
             r.prefix = join(g.rel, d);
-            r.track = in.is_video || in.packed_lenses >= 2 ? cam_track(d) : -1;
-            out.push_back(r);
+            r.track = !in.is_bag && (in.is_video || in.packed_lenses >= 2) ? cam_track(d) : -1;
+            if (in.is_bag) r.model = bag_folder_lens(in, d, models[i]);
+            if (fitted(r.model)) out.push_back(r);
         }
     }
     return out;
@@ -315,6 +367,10 @@ std::vector<LensResolved> resolve_lens_rows(const std::vector<LensRow>& rows,
             misfit = fac->max_px;
             fac = nullptr;
         }
+        out[k].has_factory = fac || misfit > 0;
+        out[k].factory_off = out[k].has_factory && p.factory == 0;
+        if (out[k].factory_off) fac = nullptr, misfit = 0;
+        out[k].factory_used = fac != nullptr;
         const int n = std::max(lens_coefficient_count(row.model), 0);
         const char* label = model_label(row.model);
         LensResolved& r = out[k];
@@ -463,14 +519,74 @@ std::vector<LensResolved> resolve_lens_rows(const std::vector<LensRow>& rows,
             r.factory_max_px = fac->max_px;
 
         // ---- exact: a held lens needs a focal to hold ----
-        if (p.exact >= 0) r.exact = p.exact != 0;
-        else if (focal_inherited) r.exact = above->exact;
-        else if (r.focal.factory) r.exact = true;
-        else if (focal_legacy) r.exact = in.lens_exact;
-        if (!(r.focal_px > 0)) r.exact = false;
+        if (focal_inherited) r.auto_exact = above->exact;
+        else if (r.focal.factory) r.auto_exact = true;
+        else if (focal_legacy) r.auto_exact = in.lens_exact;
+        r.exact = p.exact >= 0 ? p.exact != 0 : r.auto_exact;
+        if (!(r.focal_px > 0)) r.exact = r.auto_exact = false;
     }
     return out;
 }
+
+#ifdef SS_TOOL_SFM
+// One calibration fitted to `m`, in pixels of its frame.
+static bool fit_calibration(const sfm::LensCalibration& l, sfm::CamModel m, FactoryFit& out) {
+    out.width = l.width;
+    out.height = l.height;
+    // The fisheye models take sfm's own refit, which is what a run of
+    // `spirula sfm` given only the file uses (LensCalibration.h).
+    if (m == sfm::CamModel::OpenCVFisheye || m == sfm::CamModel::ThinPrismFisheye) {
+        sfm::LensFit f;
+        if (!sfm::lensParams(l, m, f) || f.params.size() < 4) return false;
+        out.fx = f.params[0];
+        out.fy = f.params[1];
+        out.cx = f.params[2];
+        out.cy = f.params[3];
+        out.distortion.assign(f.params.begin() + 4, f.params.end());
+        out.max_px = f.max_px;
+        return true;
+    }
+    // The pinhole family through DistortionFit's near-minimax fit, its
+    // coefficient slots (k1 k2 k3 k4 p1 p2 sx1 sy1) masked to the model's.
+    unsigned mask = 0;
+    switch (m) {
+        case sfm::CamModel::Radial: mask = 0x03u; break;
+        case sfm::CamModel::OpenCV: mask = 0x33u; break;
+        case sfm::CamModel::FullOpenCV: mask = 0x37u; break;
+        default: mask = 0; break;
+    }
+    const dsfit::SourceProject src = [&l](double x, double y, double z, double* u, double* v) {
+        sfm::Vec2 p;
+        if (!sfm::lensProject(l, sfm::Vec3{x, y, z}, p)) return false;
+        *u = p.x;
+        *v = p.y;
+        return true;
+    };
+    dsfit::FitOptions opt;
+    opt.grid = 32;
+    opt.lawson_iters = 4;
+    opt.coeff_mask = mask;
+    const dsfit::FitResult r =
+        dsfit::fit_camera(src, l.width, l.height, CameraModelType::PINHOLE, opt);
+    if (r.samples == 0 || !(r.target.fx > 0) || !(r.target.fy > 0)) return false;
+    const float* c = r.target.coeffs;
+    out.fx = r.target.fx;
+    out.fy = r.target.fy;
+    out.cx = r.target.cx;
+    out.cy = r.target.cy;
+    out.max_px = r.max_px;
+    switch (m) {
+        case sfm::CamModel::Radial: out.distortion = {c[0], c[1]}; break;
+        case sfm::CamModel::OpenCV: out.distortion = {c[0], c[1], c[4], c[5]}; break;
+        // The rational model's denominator stays at one: the fit is polynomial.
+        case sfm::CamModel::FullOpenCV:
+            out.distortion = {c[0], c[1], c[4], c[5], c[2], 0, 0, 0};
+            break;
+        default: break;
+    }
+    return true;
+}
+#endif
 
 bool fit_factory_lens(const std::string& path, int track, const std::string& model,
                       FactoryFit& out) {
@@ -503,63 +619,8 @@ bool fit_factory_lens(const std::string& path, int track, const std::string& mod
         out.max_px = f.max_px;
         return true;
     }
-    for (const sfm::LensCalibration& l : sfm::video_lenses(path)) {
-        if (l.track != track || l.width <= 0 || l.height <= 0) continue;
-        out.width = l.width;
-        out.height = l.height;
-        // The fisheye models take sfm's own refit, which is what a run of
-        // `spirula sfm` given only the file uses (LensCalibration.h).
-        if (m == sfm::CamModel::OpenCVFisheye || m == sfm::CamModel::ThinPrismFisheye) {
-            sfm::LensFit f;
-            if (!sfm::lensParams(l, m, f) || f.params.size() < 4) return false;
-            out.fx = f.params[0];
-            out.fy = f.params[1];
-            out.cx = f.params[2];
-            out.cy = f.params[3];
-            out.distortion.assign(f.params.begin() + 4, f.params.end());
-            out.max_px = f.max_px;
-            return true;
-        }
-        // The pinhole family through DistortionFit's near-minimax fit, its
-        // coefficient slots (k1 k2 k3 k4 p1 p2 sx1 sy1) masked to the model's.
-        unsigned mask = 0;
-        switch (m) {
-            case sfm::CamModel::Radial: mask = 0x03u; break;
-            case sfm::CamModel::OpenCV: mask = 0x33u; break;
-            case sfm::CamModel::FullOpenCV: mask = 0x37u; break;
-            default: mask = 0; break;
-        }
-        const dsfit::SourceProject src = [&l](double x, double y, double z, double* u, double* v) {
-            sfm::Vec2 p;
-            if (!sfm::lensProject(l, sfm::Vec3{x, y, z}, p)) return false;
-            *u = p.x;
-            *v = p.y;
-            return true;
-        };
-        dsfit::FitOptions opt;
-        opt.grid = 32;
-        opt.lawson_iters = 4;
-        opt.coeff_mask = mask;
-        const dsfit::FitResult r =
-            dsfit::fit_camera(src, l.width, l.height, CameraModelType::PINHOLE, opt);
-        if (r.samples == 0 || !(r.target.fx > 0) || !(r.target.fy > 0)) return false;
-        const float* c = r.target.coeffs;
-        out.fx = r.target.fx;
-        out.fy = r.target.fy;
-        out.cx = r.target.cx;
-        out.cy = r.target.cy;
-        out.max_px = r.max_px;
-        switch (m) {
-            case sfm::CamModel::Radial: out.distortion = {c[0], c[1]}; break;
-            case sfm::CamModel::OpenCV: out.distortion = {c[0], c[1], c[4], c[5]}; break;
-            // The rational model's denominator stays at one: the fit is polynomial.
-            case sfm::CamModel::FullOpenCV:
-                out.distortion = {c[0], c[1], c[4], c[5], c[2], 0, 0, 0};
-                break;
-            default: break;
-        }
-        return true;
-    }
+    for (const sfm::LensCalibration& l : sfm::video_lenses(path))
+        if (l.track == track && l.width > 0 && l.height > 0) return fit_calibration(l, m, out);
 #else
     (void)path;
     (void)track;
@@ -568,17 +629,91 @@ bool fit_factory_lens(const std::string& path, int track, const std::string& mod
     return false;
 }
 
+// A bag topic's CameraInfo fitted to `model`; its own model as stated.
+static bool fit_bag_calibration(const spirula::rosbag::Calibration& c, const std::string& model,
+                                FactoryFit& out) {
+    out = FactoryFit();
+#ifdef SS_TOOL_SFM
+    sfm::CamModel m;
+    const int n = lens_coefficient_count(model);
+    if (!c.valid || c.params.size() < 4 || n < 0 || !sfm::parseCamModelName(model, m) ||
+        m == sfm::CamModel::Equirect)
+        return false;
+    if (spirula::rosbag::cli_model_name(c.model) == model) {
+        out.width = c.width;
+        out.height = c.height;
+        out.fx = c.params[0];
+        out.fy = c.params[1];
+        out.cx = c.params[2];
+        out.cy = c.params[3];
+        out.distortion.assign(c.params.begin() + 4, c.params.end());
+        out.distortion.resize((size_t)n, 0.0);
+        return true;
+    }
+    sfm::LensCalibration l;
+    return spirula::rosbag::bag_lens(c, l) && fit_calibration(l, m, out);
+#else
+    (void)c;
+    (void)model;
+    return false;
+#endif
+}
+
+FactoryLookup factory_lookup_now() {
+    auto fits = std::make_shared<std::map<std::string, std::optional<FactoryFit>>>();
+    return [fits](const PrepInput& in, const LensRow& r) -> const FactoryFit* {
+        if (in.is_bag) {
+            const spirula::rosbag::TopicScan* t = bag_folder_topic(in, r.lens);
+            if (!t) return nullptr;
+            const std::string key = in.path + "\nbag\n" + r.lens + '\n' + r.model;
+            auto it = fits->find(key);
+            if (it == fits->end()) {
+                FactoryFit f;
+                it = fits->emplace(key, fit_bag_calibration(t->calib, r.model, f)
+                                            ? std::optional<FactoryFit>(f)
+                                            : std::nullopt).first;
+            }
+            return it->second ? &*it->second : nullptr;
+        }
+        const bool packed = !in.is_video && in.packed_lenses >= 2 && r.track >= 0;
+        const bool photo = !packed && !in.is_video && !r.group.first.empty();
+        if (!photo && !packed && (r.track < 0 || !in.is_video)) return nullptr;
+        const std::string path = photo ? r.group.first : packed ? first_packed_photo(in.path) : in.path;
+        if (path.empty()) return nullptr;
+        const int track = photo ? kPhotoTrack : r.track;
+        const std::string key = path + '\n' + std::to_string(track) + '\n' + r.model;
+        auto it = fits->find(key);
+        if (it == fits->end()) {
+            FactoryFit f;
+            it = fits->emplace(key, fit_factory_lens(path, track, r.model, f)
+                                        ? std::optional<FactoryFit>(f)
+                                        : std::nullopt).first;
+        }
+        return it->second ? &*it->second : nullptr;
+    };
+}
+
 const FactoryFit* FactoryLensProbe::get(const std::string& path, int track,
                                         const std::string& model) {
     return _cache.get(path + '\n' + std::to_string(track) + '\n' + model,
                       [=](FactoryFit& out) { return fit_factory_lens(path, track, model, out); });
 }
 
-const PhotoScan* PhotoGroupProbe::get(const std::string& dir, bool turn) {
+const FactoryFit* FactoryLensProbe::get_bag(const PrepInput& in, const std::string& folder,
+                                            const std::string& model) {
+    const spirula::rosbag::TopicScan* t = bag_folder_topic(in, folder);
+    if (!t) return nullptr;
+    const spirula::rosbag::Calibration c = t->calib;
+    return _cache.get(in.path + "\nbag\n" + folder + '\n' + model,
+                      [=](FactoryFit& out) { return fit_bag_calibration(c, model, out); });
+}
+
+const PhotoScan* PhotoGroupProbe::get(const std::string& dir, bool turn,
+                                     const std::atomic<bool>* cancel) {
     return _cache.get(dir + (turn ? "\nturn" : ""), [=](PhotoScan& out) {
         out = scan_photo_groups(dir, turn);
         return true;
-    });
+    }, cancel);
 }
 
 }  // namespace gui

@@ -7,6 +7,7 @@
 #include "dense/ConfigFields.h"
 
 #include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <stdexcept>
 
@@ -86,6 +87,8 @@ namespace {
     X("mask_prompt",                mask.prompt)                              \
     X("mask_negative_prompt",       mask.negative_prompt)                     \
     X("mask_feature_prompt",        mask.feature_prompt)                      \
+    X("mask_classes",               mask.classes)                             \
+    X("mask_feature_classes",       mask.feature_classes)                     \
     X("mask_keep_subject",          mask.keep_subject)                        \
     X("mask_dilate_ratio",          mask.dilate_ratio)                        \
     X("mask_shrink_ratio",          mask.shrink_ratio)                        \
@@ -119,7 +122,8 @@ namespace {
     X("sfm_overlap",                sfm.overlap)                              \
     X("sfm_loop_closure",           sfm.loop_closure)                         \
     X("sfm_init_focal_px",          sfm.init_focal_px)                        \
-    X("sfm_init_focal_exact",       sfm.init_focal_exact)                     \
+    X("sfm_init_exact",             sfm.init_focal_exact)                     \
+    X("sfm_init_factory",           sfm.init_factory)                         \
     X("sfm_init_distortion",        sfm.init_distortion)                      \
     X("sfm_init_centre",            sfm.init_centre)                          \
     X("sfm_distortion_refine",      sfm.distortion_refine)                    \
@@ -176,6 +180,9 @@ void read_retired_settings(const JsonValue& fields, DatasetSettings& s) {
     if (const JsonValue* v = fields.find("sfm_data_type")) s.videos_in_order = v->as_int() == 1;
     // The frame cap every file carried before it was off by default.
     if (s.sfm.prep.max_frames == kRetiredMaxFrames) s.sfm.prep.max_frames = 0;
+    // Off was also what an untouched box wrote, so only a tick carries over.
+    if (const JsonValue* v = fields.find("sfm_init_focal_exact"); v && v->as_bool())
+        s.sfm.init_focal_exact = 1;
     const std::pair<const char*, const char*> counts[] = {
         {"sfm_max_features", sfm_feature_count_flag(s.sfm.features)},
         {"sfm_max_image_size", "max-image-size"},
@@ -202,6 +209,26 @@ void clamp_choice(std::string& v, const char* const* options, int n) {
     for (int i = 0; i < n; i++)
         if (v == options[i]) return;
     v = options[0];
+}
+
+// The terms of a "; " list that `allowed` holds, in its order and spelling.
+template <size_t N>
+std::string known_classes(const std::string& picks, const char* const (&allowed)[N]) {
+    std::vector<std::string> have;
+    for (size_t at = 0; at <= picks.size();) {
+        const size_t end = std::min(picks.find(';', at), picks.size());
+        std::string t = picks.substr(at, end - at);
+        t.erase(0, t.find_first_not_of(" \t"));
+        t.erase(t.find_last_not_of(" \t") + 1);
+        for (char& c : t) c = (char)std::tolower((unsigned char)c);
+        have.push_back(t);
+        at = end + 1;
+    }
+    std::string out;
+    for (const char* a : allowed)
+        if (std::find(have.begin(), have.end(), a) != have.end())
+            out += (out.empty() ? "" : "; ") + std::string(a);
+    return out;
 }
 
 }  // namespace
@@ -240,6 +267,8 @@ bool dataset_apply_preset(DatasetSettings& s, const std::string& name) {
         s.mask.negative_prompt = "painting; statue; poster";
         // Clouds yield feature points that drift.
         s.mask.feature_prompt = "sky; cloud";
+        s.mask.classes = "person; border";
+        s.mask.feature_classes = "sky";
         s.sfm.mask_features = true;
         s.border_enable = true;
         return true;
@@ -286,6 +315,9 @@ void sanitize_dataset_settings(DatasetSettings& s) {
     clamp_to(p.mask_memory_frames, 0, 64);
 
     MaskSettings& m = s.mask;
+    // A hand-edited word no box offers could never be unticked.
+    m.classes = known_classes(m.classes, kRemovableClasses);
+    m.feature_classes = known_classes(m.feature_classes, kFeatureClasses);
     clamp_to(m.max_image_size, 64, 8192);
     m.dilate_ratio = std::clamp(m.dilate_ratio, 0.0f, 1.0f);
     m.shrink_ratio = std::clamp(m.shrink_ratio, 0.0f, 1.0f);
@@ -316,6 +348,7 @@ void sanitize_dataset_settings(DatasetSettings& s) {
     clamp_index(j.track_use, kSfmTrackUse);
     sanitize_sfm_options(j.options);
     j.init_focal_px = std::max(0.0f, j.init_focal_px);
+    clamp_to(j.init_focal_exact, -1, 1);
     clamp_choice(j.camera_model, kSfmCameraModels, kNumSfmCameraModels);
     // LightGlue only means something with a learned frontend, and the CLI
     // refuses the combination rather than quietly ignoring it.

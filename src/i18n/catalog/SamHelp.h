@@ -202,30 +202,6 @@ SS_MSG(seg_out,
 
 // ---- track ----
 
-SS_MSG(trk_text,
-    EN("detect and track matching instances; semicolon-separated for several "
-       "concepts"),
-    JA("一致するインスタンスを検出して追跡します。複数の概念はセミコロン区切り"),
-    ZH_HANS("检测并跟踪匹配到的实例；多个概念用分号分隔"),
-    ZH_HANT("偵測並追蹤匹配到的實例；多個概念用分號分隔"),
-    KO("맞아떨어지는 인스턴스를 검출해 추적합니다. 개념이 여럿이면 세미콜론으로 "
-       "나눕니다"),
-    DE("passende Instanzen erkennen und verfolgen; mehrere Begriffe durch "
-       "Semikolon getrennt"),
-    FR("détecter et suivre les instances correspondantes ; plusieurs concepts "
-       "séparés par des points-virgules"),
-    ES("detectar y seguir las instancias que coincidan; varios conceptos "
-       "separados por punto y coma"),
-    PT("detectar e rastrear as instâncias que correspondam; vários conceitos "
-       "separados por ponto e vírgula"),
-    IT("rilevare e tracciare le istanze corrispondenti; più concetti separati da "
-       "punto e virgola"),
-    NL("overeenkomende exemplaren opsporen en volgen; meerdere concepten "
-       "gescheiden door puntkomma's"),
-    RU("находить и отслеживать подходящие экземпляры; несколько понятий "
-       "разделяются точкой с запятой"),
-    TR("uyan örnekleri bul ve izle; birden çok kavram noktalı virgülle ayrılır"));
-
 SS_MSG(trk_neg_text,
     EN("concepts to KEEP even where --text matches"),
     JA("--text に一致しても残す概念"),
@@ -392,30 +368,19 @@ SS_MSG(trk_at_frame_example,
        "nesne demektir."));
 
 SS_MSG(trk_mask_mode,
-    EN("video (default) tracks instances across frames; image segments every "
-       "frame on its own"),
-    JA("video（既定）はフレームをまたいでインスタンスを追跡し、image は各フレーム"
-       "を独立に扱います"),
-    ZH_HANS("video（默认）跨帧跟踪实例；image 则把每一帧各自独立处理"),
-    ZH_HANT("video（預設）跨格追蹤實例；image 則把每一格各自獨立處理"),
-    KO("video(기본)는 프레임을 넘나들며 인스턴스를 추적하고, image 는 프레임을 각각 "
-       "따로 다룹니다"),
-    DE("video (Vorgabe) verfolgt Instanzen über die Bilder hinweg; image "
-       "behandelt jedes Bild für sich"),
-    FR("video (défaut) suit les instances d'une image à l'autre ; image traite "
-       "chaque image séparément"),
-    ES("video (por defecto) sigue las instancias de un fotograma a otro; image "
-       "trata cada fotograma por separado"),
-    PT("video (padrão) rastreia as instâncias de quadro em quadro; image trata "
-       "cada quadro à parte"),
-    IT("video (predefinito) traccia le istanze tra i fotogrammi; image tratta "
-       "ogni fotogramma a sé"),
-    NL("video (standaard) volgt exemplaren over de beelden heen; image behandelt "
-       "elk beeld apart"),
-    RU("video (по умолчанию) отслеживает экземпляры между кадрами; image "
-       "обрабатывает каждый кадр отдельно"),
-    TR("video (varsayılan) örnekleri kareler boyunca izler; image her kareyi "
-       "ayrı ele alır"));
+    EN("image masks each frame. video tracks across frames. By default, only clicks are tracked."),
+    JA("image は各フレームを処理します。video はフレーム間で追跡します。 既定ではクリックで指定した物体だけを追跡します。"),
+    ZH_HANS("image 逐帧生成遮罩。video 跨帧跟踪。 默认只跟踪点击的物体。"),
+    ZH_HANT("image 逐格產生遮罩。video 跨格追蹤。 預設只追蹤點選的物體。"),
+    KO("image는 프레임별로 마스킹합니다. video는 프레임 사이를 추적합니다. 기본적으로 클릭한 객체만 추적합니다."),
+    DE("image maskiert jedes Bild. video verfolgt Objekte über mehrere Bilder. Standardmäßig werden nur angeklickte Objekte verfolgt."),
+    FR("image masque chaque image. video suit les objets entre images. Par défaut, seuls les objets cliqués sont suivis."),
+    ES("image enmascara cada fotograma. video sigue objetos entre fotogramas. Por defecto se siguen solo los objetos marcados con clic."),
+    PT("image mascara cada quadro. video segue objetos entre quadros. Por padrão, só os objetos clicados são seguidos."),
+    IT("image maschera ogni fotogramma. video segue gli oggetti tra fotogrammi. Per impostazione predefinita si seguono solo gli oggetti cliccati."),
+    NL("image maskeert elk beeld. video volgt objecten tussen beelden. Standaard worden alleen aangeklikte objecten gevolgd."),
+    RU("image маскирует каждый кадр. video отслеживает объекты между кадрами. По умолчанию отслеживаются только отмеченные щелчком объекты."),
+    TR("image her kareyi maskeler. video nesneleri kareler boyunca izler. Varsayılan olarak yalnızca tıklanan nesneler izlenir."));
 
 SS_MSG(trk_detect_every,
     EN("run the detector every n frames; the memory bank carries tracks in "
@@ -717,6 +682,126 @@ SS_MSG(xh_frame_selection,
     NL("Beeldkeuze"),
     RU("Выбор кадров"),
     TR("Kare seçimi"));
+
+SS_MSG(xh_bag_section,
+    EN("ROS bags (.bag, .mcap, a rosbag2 folder):"),
+    JA("ROS バッグ（.bag、.mcap、rosbag2 フォルダ）:"),
+    ZH_HANS("ROS bag（.bag、.mcap、rosbag2 文件夹）："),
+    ZH_HANT("ROS bag（.bag、.mcap、rosbag2 資料夾）："),
+    KO("ROS 백(.bag, .mcap, rosbag2 폴더):"),
+    DE("ROS-Bags (.bag, .mcap, ein rosbag2-Ordner):"),
+    FR("Bags ROS (.bag, .mcap, dossier rosbag2) :"),
+    ES("Bags de ROS (.bag, .mcap, una carpeta rosbag2):"),
+    PT("Bags ROS (.bag, .mcap, uma pasta rosbag2):"),
+    IT("Bag ROS (.bag, .mcap, una cartella rosbag2):"),
+    NL("ROS-bags (.bag, .mcap, een rosbag2-map):"),
+    RU("ROS bag (.bag, .mcap, папка rosbag2):"),
+    TR("ROS bag'leri (.bag, .mcap, bir rosbag2 klasörü):"));
+
+SS_MSG(xh_bag_topics,
+    EN("camera topics to write, comma-separated, a folder each (default: every camera that is not a drawn overlay; spirula rosbag lists them)"),
+    JA("書き出すカメラトピック（カンマ区切り、トピックごとにフォルダー。既定: 描画オーバーレイ以外の全カメラ。spirula rosbag で一覧）"),
+    ZH_HANS("要写出的相机话题，以逗号分隔，每个一个文件夹（默认：除绘制叠加层外的所有相机；用 spirula rosbag 列出）"),
+    ZH_HANT("要寫出的相機話題，以逗號分隔，每個一個資料夾（預設：除繪製疊加層外的所有相機；用 spirula rosbag 列出）"),
+    KO("기록할 카메라 토픽, 쉼표로 구분, 토픽마다 폴더 하나(기본: 그려진 오버레이가 아닌 모든 카메라, spirula rosbag으로 나열)"),
+    DE("zu schreibende Kamera-Topics, durch Kommas getrennt, je ein Ordner (Vorgabe: jede Kamera, die kein gezeichnetes Overlay ist; spirula rosbag listet sie)"),
+    FR("topics de caméra à écrire, séparés par des virgules, un dossier chacun (par défaut : toute caméra qui n'est pas une surimpression dessinée ; spirula rosbag les liste)"),
+    ES("tópicos de cámara a escribir, separados por comas, una carpeta cada uno (por defecto: toda cámara que no sea una superposición dibujada; spirula rosbag los lista)"),
+    PT("tópicos de câmera a gravar, separados por vírgula, uma pasta cada (padrão: toda câmera que não seja uma sobreposição desenhada; spirula rosbag os lista)"),
+    IT("topic di camera da scrivere, separati da virgole, una cartella ciascuno (predefinito: ogni camera che non sia una sovrapposizione disegnata; spirula rosbag li elenca)"),
+    NL("te schrijven cameratopics, door komma's gescheiden, elk een map (standaard: elke camera die geen getekende overlay is; spirula rosbag toont ze)"),
+    RU("топики камер для записи через запятую, по папке на каждый (по умолчанию: все камеры, кроме нарисованных наложений; список даёт spirula rosbag)"),
+    TR("yazılacak kamera konuları, virgülle ayrılmış, her biri bir klasör (varsayılan: çizilmiş bindirme olmayan her kamera; spirula rosbag listeler)"));
+
+SS_MSG(xh_bag_imu,
+    EN("the IMU topic the frames are timed against: a topic (odometry or a pose gives its orientation), auto (the fastest IMU, else odometry) or none"),
+    JA("フレームと時刻を合わせる IMU トピック: トピック名（オドメトリや姿勢は向きを使う）、auto（最速の IMU、なければオドメトリ）、none"),
+    ZH_HANS("与帧对时的 IMU 话题：话题名（里程计或位姿取其朝向）、auto（最快的 IMU，否则里程计）或 none"),
+    ZH_HANT("與影格對時的 IMU 話題：話題名（里程計或位姿取其朝向）、auto（最快的 IMU，否則里程計）或 none"),
+    KO("프레임과 시간을 맞출 IMU 토픽: 토픽 이름(오도메트리나 자세는 방향을 씀), auto(가장 빠른 IMU, 없으면 오도메트리) 또는 none"),
+    DE("das IMU-Topic, gegen das die Bilder getaktet werden: ein Topic (Odometrie oder Pose liefert ihre Lage), auto (die schnellste IMU, sonst Odometrie) oder none"),
+    FR("le topic IMU sur lequel les images sont datées : un topic (une odométrie ou une pose donne son orientation), auto (l'IMU la plus rapide, sinon une odométrie) ou none"),
+    ES("el tópico IMU con el que se sincronizan los fotogramas: un tópico (una odometría o pose aporta su orientación), auto (la IMU más rápida, si no una odometría) o none"),
+    PT("o tópico IMU com que os quadros são sincronizados: um tópico (uma odometria ou pose dá a sua orientação), auto (a IMU mais rápida, senão uma odometria) ou none"),
+    IT("il topic IMU con cui sono sincronizzati i fotogrammi: un topic (un'odometria o una posa dà il suo orientamento), auto (l'IMU più veloce, altrimenti un'odometria) o none"),
+    NL("de IMU-topic waarop de beelden worden getimed: een topic (odometrie of een pose geeft haar oriëntatie), auto (de snelste IMU, anders odometrie) of none"),
+    RU("топик IMU, по которому синхронизируются кадры: топик (одометрия или поза дают свою ориентацию), auto (самый быстрый IMU, иначе одометрия) или none"),
+    TR("karelerin zamanlandığı IMU konusu: bir konu (odometri ya da poz yönelimini verir), auto (en hızlı IMU, yoksa odometri) ya da none"));
+
+SS_MSG(xh_bag_gps,
+    EN("the GNSS (NavSatFix) topic: a topic, auto or none"),
+    JA("GNSS（NavSatFix）トピック: トピック名、auto、none"),
+    ZH_HANS("GNSS（NavSatFix）话题：话题名、auto 或 none"),
+    ZH_HANT("GNSS（NavSatFix）話題：話題名、auto 或 none"),
+    KO("GNSS(NavSatFix) 토픽: 토픽 이름, auto 또는 none"),
+    DE("das GNSS-Topic (NavSatFix): ein Topic, auto oder none"),
+    FR("le topic GNSS (NavSatFix) : un topic, auto ou none"),
+    ES("el tópico GNSS (NavSatFix): un tópico, auto o none"),
+    PT("o tópico GNSS (NavSatFix): um tópico, auto ou none"),
+    IT("il topic GNSS (NavSatFix): un topic, auto o none"),
+    NL("de GNSS-topic (NavSatFix): een topic, auto of none"),
+    RU("топик GNSS (NavSatFix): топик, auto или none"),
+    TR("GNSS (NavSatFix) konusu: bir konu, auto ya da none"));
+
+SS_MSG(xh_bag_no_calibration,
+    EN("ignore the bag's CameraInfo: the reconstruction finds each lens itself"),
+    JA("バッグの CameraInfo を使わない。レンズは再構成が自分で求める"),
+    ZH_HANS("忽略 bag 的 CameraInfo：由重建自行求出各镜头"),
+    ZH_HANT("忽略 bag 的 CameraInfo：由重建自行求出各鏡頭"),
+    KO("백의 CameraInfo를 무시: 재구성이 렌즈를 직접 찾음"),
+    DE("die CameraInfo des Bags ignorieren: die Rekonstruktion bestimmt jedes Objektiv selbst"),
+    FR("ignorer le CameraInfo du bag : la reconstruction trouve elle-même chaque objectif"),
+    ES("ignorar el CameraInfo del bag: la reconstrucción encuentra cada lente por sí misma"),
+    PT("ignorar o CameraInfo do bag: a reconstrução encontra cada lente sozinha"),
+    IT("ignorare il CameraInfo del bag: la ricostruzione trova da sé ogni obiettivo"),
+    NL("de CameraInfo van de bag negeren: de reconstructie bepaalt elke lens zelf"),
+    RU("не учитывать CameraInfo из bag: реконструкция сама найдёт каждый объектив"),
+    TR("bag'in CameraInfo'sunu yok say: yeniden oluşturma her merceği kendisi bulur"));
+
+SS_MSG(xh_bag_no_rig,
+    EN("write cameras triggered together as separate cameras, not as one rig"),
+    JA("同時に撮影するカメラを 1 つのリグではなく別々のカメラとして書き出す"),
+    ZH_HANS("把同时触发的相机写成各自独立的相机，而非一个相机组"),
+    ZH_HANT("把同時觸發的相機寫成各自獨立的相機，而非一個相機組"),
+    KO("함께 촬영하는 카메라를 하나의 리그가 아닌 별도 카메라로 기록"),
+    DE("gemeinsam ausgelöste Kameras als getrennte Kameras schreiben, nicht als ein Rig"),
+    FR("écrire les caméras déclenchées ensemble comme des caméras séparées, pas comme un rig"),
+    ES("escribir las cámaras disparadas a la vez como cámaras separadas, no como un rig"),
+    PT("gravar as câmeras disparadas juntas como câmeras separadas, não como um rig"),
+    IT("scrivere le camere scattate insieme come camere separate, non come un rig"),
+    NL("samen getriggerde camera's als losse camera's schrijven, niet als één rig"),
+    RU("записывать камеры, срабатывающие вместе, как отдельные, а не как одну связку"),
+    TR("birlikte tetiklenen kameraları tek bir rig olarak değil, ayrı kameralar olarak yaz"));
+
+SS_MSG(xh_bag_sensor_dir,
+    EN("where the sensor logs and manifest.yaml go (default: sensors/<output folder> beside the output folder)"),
+    JA("センサーログと manifest.yaml の書き出し先（既定: 出力フォルダーの隣の sensors/<出力フォルダー名>）"),
+    ZH_HANS("传感器日志和 manifest.yaml 的写入位置（默认：输出文件夹旁的 sensors/<输出文件夹名>）"),
+    ZH_HANT("感測器日誌和 manifest.yaml 的寫入位置（預設：輸出資料夾旁的 sensors/<輸出資料夾名>）"),
+    KO("센서 로그와 manifest.yaml을 쓸 위치(기본: 출력 폴더 옆의 sensors/<출력 폴더 이름>)"),
+    DE("wohin Sensorprotokolle und manifest.yaml kommen (Vorgabe: sensors/<Ausgabeordner> neben dem Ausgabeordner)"),
+    FR("où écrire les journaux de capteurs et manifest.yaml (par défaut : sensors/<dossier de sortie> à côté du dossier de sortie)"),
+    ES("dónde van los registros de sensores y manifest.yaml (por defecto: sensors/<carpeta de salida> junto a la carpeta de salida)"),
+    PT("onde ficam os registros de sensores e o manifest.yaml (padrão: sensors/<pasta de saída> ao lado da pasta de saída)"),
+    IT("dove vanno i registri dei sensori e manifest.yaml (predefinito: sensors/<cartella di output> accanto alla cartella di output)"),
+    NL("waar de sensorlogboeken en manifest.yaml komen (standaard: sensors/<uitvoermap> naast de uitvoermap)"),
+    RU("куда записать журналы датчиков и manifest.yaml (по умолчанию: sensors/<папка вывода> рядом с папкой вывода)"),
+    TR("sensör kayıtlarının ve manifest.yaml'in yazılacağı yer (varsayılan: çıktı klasörünün yanında sensors/<çıktı klasörü>)"));
+
+SS_MSG(xh_bag_topic_model,
+    EN("a camera's lens model, by topic or folder (fisheye=opencv-fisheye,pano=equirectangular): for its camera track and the manifest"),
+    JA("カメラのレンズモデルをトピックかフォルダーで指定（fisheye=opencv-fisheye,pano=equirectangular）。カメラ追跡とマニフェストに使う"),
+    ZH_HANS("按话题或文件夹指定相机的镜头模型（fisheye=opencv-fisheye,pano=equirectangular），用于相机跟踪和清单"),
+    ZH_HANT("依話題或資料夾指定相機的鏡頭模型（fisheye=opencv-fisheye,pano=equirectangular），用於相機追蹤和清單"),
+    KO("토픽이나 폴더별 카메라의 렌즈 모델(fisheye=opencv-fisheye,pano=equirectangular): 카메라 추적과 매니페스트에 사용"),
+    DE("Objektivmodell einer Kamera, nach Topic oder Ordner (fisheye=opencv-fisheye,pano=equirectangular): für ihre Kameraspur und das Manifest"),
+    FR("le modèle d'objectif d'une caméra, par topic ou dossier (fisheye=opencv-fisheye,pano=equirectangular) : pour son suivi et le manifeste"),
+    ES("el modelo de objetivo de una cámara, por topic o carpeta (fisheye=opencv-fisheye,pano=equirectangular): para su seguimiento y el manifiesto"),
+    PT("o modelo de lente de uma câmera, por tópico ou pasta (fisheye=opencv-fisheye,pano=equirectangular): para o rastreio e o manifesto"),
+    IT("il modello di obiettivo di una camera, per topic o cartella (fisheye=opencv-fisheye,pano=equirectangular): per il tracciamento e il manifest"),
+    NL("het lensmodel van een camera, per topic of map (fisheye=opencv-fisheye,pano=equirectangular): voor het cameraspoor en het manifest"),
+    RU("модель объектива камеры по топику или папке (fisheye=opencv-fisheye,pano=equirectangular): для её трека и манифеста"),
+    TR("bir kameranın mercek modeli, konu ya da klasöre göre (fisheye=opencv-fisheye,pano=equirectangular): kamera izi ve manifest için"));
 
 SS_MSG(xh_360_section,
     EN("360 cameras:"),
@@ -1109,19 +1194,19 @@ SS_MSG(xh_slam_focal,
     TR("--slam ile, video belirtmiyorsa merceğin yazılan karelerin pikseli cinsinden odak uzaklığı; --slam-lens-exact yoksa buradan iyileştirilir"));
 
 SS_MSG(xh_slam_fisheye,
-    EN("with --slam-focal, the lens is a fisheye rather than a rectilinear one"),
-    JA("--slam-focal と併用: レンズは直線投影ではなく魚眼です"),
-    ZH_HANS("与 --slam-focal 同用：镜头是鱼眼而非直线投影"),
-    ZH_HANT("與 --slam-focal 同用：鏡頭是魚眼而非直線投影"),
-    KO("--slam-focal과 함께: 렌즈가 직선 투영이 아니라 어안입니다"),
-    DE("mit --slam-focal: das Objektiv ist ein Fischauge, kein geradlinig abbildendes"),
-    FR("avec --slam-focal, l’objectif est un fisheye et non rectilinéaire"),
-    ES("con --slam-focal, el objetivo es un ojo de pez y no rectilíneo"),
-    PT("com --slam-focal, a lente é olho de peixe e não retilínea"),
-    IT("con --slam-focal, l’obiettivo è un fisheye e non rettilineare"),
-    NL("met --slam-focal: de lens is een fisheye, geen rechtlijnige"),
-    RU("с --slam-focal: объектив «рыбий глаз», а не прямолинейный"),
-    TR("--slam-focal ile, mercek doğrusal değil balık gözüdür"));
+    EN("the lens is a fisheye: its focal, or one searched for among fisheyes only"),
+    JA("レンズは魚眼: --slam-focal の焦点距離、または魚眼だけから探した焦点距離を使います"),
+    ZH_HANS("镜头是鱼眼：使用 --slam-focal 的焦距，或只在鱼眼中搜索焦距"),
+    ZH_HANT("鏡頭是魚眼：使用 --slam-focal 的焦距，或只在魚眼中搜尋焦距"),
+    KO("렌즈가 어안입니다: --slam-focal의 초점 거리, 또는 어안 중에서만 찾은 초점 거리"),
+    DE("das Objektiv ist ein Fischauge: mit der Brennweite von --slam-focal, sonst nur unter Fischaugen gesucht"),
+    FR("l’objectif est un fisheye : la focale de --slam-focal, ou une focale cherchée parmi les seuls fisheyes"),
+    ES("el objetivo es un ojo de pez: la focal de --slam-focal, o una buscada solo entre ojos de pez"),
+    PT("a lente é olho de peixe: a focal de --slam-focal, ou uma procurada só entre olhos de peixe"),
+    IT("l’obiettivo è un fisheye: la focale di --slam-focal, o una cercata solo tra i fisheye"),
+    NL("de lens is een fisheye: de brandpuntsafstand van --slam-focal, of een die alleen onder fisheyes wordt gezocht"),
+    RU("объектив «рыбий глаз»: фокусное расстояние из --slam-focal или найденное только среди «рыбьих глаз»"),
+    TR("mercek balık gözüdür: --slam-focal odak uzaklığı ya da yalnızca balık gözleri arasında aranan bir odak"));
 
 SS_MSG(xh_slam_equirect,
     EN("with --slam, each frame is a whole 2:1 equirectangular panorama: the track follows it as the sphere"),
@@ -1444,30 +1529,19 @@ SS_MSG(xh_neg_text,
     TR("maskeden çıkarılacak ifadeler"));
 
 SS_MSG(xh_mask_mode,
-    EN("video (default) tracks instances across frames; image treats every "
-       "written frame independently"),
-    JA("video（既定）はフレームをまたいでインスタンスを追跡し、image は書き出す"
-       "各フレームを独立に扱います"),
-    ZH_HANS("video（默认）跨帧跟踪实例；image 则把写出的每一帧各自独立处理"),
-    ZH_HANT("video（預設）跨格追蹤實例；image 則把寫出的每一格各自獨立處理"),
-    KO("video(기본)는 프레임을 넘나들며 인스턴스를 추적하고, image 는 쓰는 프레임을 "
-       "각각 따로 다룹니다"),
-    DE("video (Vorgabe) verfolgt Instanzen über die Bilder hinweg; image "
-       "behandelt jedes geschriebene Bild für sich"),
-    FR("video (défaut) suit les instances d'une image à l'autre ; image traite "
-       "chaque image écrite séparément"),
-    ES("video (por defecto) sigue las instancias de un fotograma a otro; image "
-       "trata cada fotograma escrito por separado"),
-    PT("video (padrão) rastreia as instâncias de quadro em quadro; image trata "
-       "cada quadro escrito à parte"),
-    IT("video (predefinito) traccia le istanze tra i fotogrammi; image tratta "
-       "ogni fotogramma scritto a sé"),
-    NL("video (standaard) volgt exemplaren over de beelden heen; image behandelt "
-       "elk geschreven beeld apart"),
-    RU("video (по умолчанию) отслеживает экземпляры между кадрами; image "
-       "обрабатывает каждый записанный кадр отдельно"),
-    TR("video (varsayılan) örnekleri kareler boyunca izler; image yazılan her "
-       "kareyi ayrı ele alır"));
+    EN("image (default) masks each frame. video tracks across frames."),
+    JA("image（既定）は各フレームを処理します。video はフレーム間で追跡します。"),
+    ZH_HANS("image（默认）逐帧生成遮罩。video 跨帧跟踪。"),
+    ZH_HANT("image（預設）逐格產生遮罩。video 跨格追蹤。"),
+    KO("image(기본)는 프레임별로 마스킹합니다. video는 프레임 사이를 추적합니다."),
+    DE("image (Vorgabe) maskiert jedes Bild. video verfolgt Objekte über mehrere Bilder."),
+    FR("image (défaut) masque chaque image. video suit les objets entre images."),
+    ES("image (por defecto) enmascara cada fotograma. video sigue objetos entre fotogramas."),
+    PT("image (padrão) mascara cada quadro. video segue objetos entre quadros."),
+    IT("image (predefinito) maschera ogni fotogramma. video segue gli oggetti tra fotogrammi."),
+    NL("image (standaard) maskeert elk beeld. video volgt objecten tussen beelden."),
+    RU("image (по умолчанию) маскирует каждый кадр. video отслеживает объекты между кадрами."),
+    TR("image (varsayılan) her kareyi maskeler. video nesneleri kareler boyunca izler."));
 
 SS_MSG(xh_mask_keep,
     EN("background (default): the prompt names distractors and everything else "
@@ -1834,6 +1908,21 @@ SS_MSG(model_kinds,
     NL("--model neemt ook birefnet, birefnet-lite of BiRefNet .safetensors. Behoudt het hoofdonderwerp per beeld zonder prompt."),
     RU("--model также принимает birefnet, birefnet-lite или BiRefNet .safetensors. Оставляет главный объект каждого снимка без подсказки."),
     TR("--model birefnet, birefnet-lite veya BiRefNet .safetensors da kabul eder. İstem olmadan her görüntünün ana konusunu korur."));
+
+SS_MSG(model_classes,
+    EN("Or spirula-masks-small or its .sswp: --text then names classes (person, vehicle, animal, sky, water, glass, mirror, screen, border); clicks are ignored."),
+    JA("spirula-masks-small かその .sswp も可。--text はクラス名（person, vehicle, animal, sky, water, glass, mirror, screen, border）で、クリックは無視。"),
+    ZH_HANS("也可用 spirula-masks-small 或其 .sswp：--text 填类别名（person、vehicle、animal、sky、water、glass、mirror、screen、border），点击会被忽略。"),
+    ZH_HANT("也可用 spirula-masks-small 或其 .sswp：--text 填類別名（person、vehicle、animal、sky、water、glass、mirror、screen、border），點擊會被忽略。"),
+    KO("spirula-masks-small 또는 그 .sswp 도 됩니다. --text 는 클래스 이름(person, vehicle, animal, sky, water, glass, mirror, screen, border)이고 클릭은 무시됩니다."),
+    DE("Oder spirula-masks-small bzw. dessen .sswp: --text nennt dann Klassen (person, vehicle, animal, sky, water, glass, mirror, screen, border); Klicks zählen nicht."),
+    FR("Ou spirula-masks-small ou son .sswp : --text nomme alors des classes (person, vehicle, animal, sky, water, glass, mirror, screen, border) ; les clics sont ignorés."),
+    ES("O spirula-masks-small o su .sswp: --text nombra entonces clases (person, vehicle, animal, sky, water, glass, mirror, screen, border); los clics se ignoran."),
+    PT("Ou spirula-masks-small ou o seu .sswp: --text nomeia então classes (person, vehicle, animal, sky, water, glass, mirror, screen, border); cliques são ignorados."),
+    IT("O spirula-masks-small o il suo .sswp: --text nomina allora classi (person, vehicle, animal, sky, water, glass, mirror, screen, border); i clic sono ignorati."),
+    NL("Of spirula-masks-small of zijn .sswp: --text noemt dan klassen (person, vehicle, animal, sky, water, glass, mirror, screen, border); klikken tellen niet."),
+    RU("Или spirula-masks-small либо его .sswp: тогда --text называет классы (person, vehicle, animal, sky, water, glass, mirror, screen, border); клики игнорируются."),
+    TR("Ya da spirula-masks-small veya .sswp dosyası: --text sınıf adlarını verir (person, vehicle, animal, sky, water, glass, mirror, screen, border); tıklamalar yok sayılır."));
 
 SS_MSG(opt_detector,
     EN("Grounding DINO for the text prompts: gdino-tiny, gdino-base or a .safetensors file.\nIt finds the boxes and the SAM model segments them, which lets a SAM 2 checkpoint take words"),

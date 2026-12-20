@@ -78,11 +78,19 @@ std::string chord_label(ImGuiKeyChord chord) {
     return m + k;
 #else
     std::string m;
-    if (chord & ImGuiMod_Ctrl) m += "Ctrl+";
+    if (chord & ImGuiMod_Ctrl) m += ctrl_key_label() + "+";
     if (chord & ImGuiMod_Shift) m += "Shift+";
     if (chord & ImGuiMod_Alt) m += "Alt+";
     if (chord & ImGuiMod_Super) m += "Super+";
     return m + k;
+#endif
+}
+
+std::string ctrl_key_label() {
+#ifdef __APPLE__
+    return "\xE2\x8C\x98";   // ⌘
+#else
+    return msg::key_ctrl.get();
 #endif
 }
 

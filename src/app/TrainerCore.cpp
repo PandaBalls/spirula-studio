@@ -1199,9 +1199,9 @@ void TrainerSession::setup_region() {
     roi_cameras = std::make_shared<RegionCameras>(build_region_cameras());
     const LabelField& cams = roi_cameras->field;
     static const std::vector<float> none;
-    auto tv = [](const std::vector<float>& v) -> TorchTensorView {
+    auto tv = [](const std::vector<float>& v) -> BufferView<2> {
         if (v.empty()) return {};
-        return {(uint64_t)(uintptr_t)v.data(), (uint32_t)sizeof(float), {(int64_t)v.size() / 4, 4}};
+        return BufferView<2>(v.data(), 4, {(int64_t)v.size() / 4, 4});
     };
     const std::vector<float> pattern = region_sample_pattern(cfg.roi_splat_samples);
     engine_set_region(tv(prog.nodes), tv(prog.field ? prog.field->nodes : none),
@@ -1294,7 +1294,7 @@ bool TrainerSession::apply_region_masks(ParsedDataset& d, bool own_masks,
     // Rays past the region are mostly sky, the only pixels a skybox learns from.
     const Region* cut = cfg.background_mode == "skybox" ? nullptr : roi.get();
     d.mask_filenames = cached_region_masks(d, xyz.data(), (int64_t)inside.size(), inside.data(),
-                                           dir.string(), cfg.flip_mask, roi_mask_cache,
+                                           dir.string(), cfg.flip_mask, train_mask_is_segment_and_ignore(cfg), roi_mask_cache,
                                            &stats, cut, to_region, &reused);
     char pct[16];
     std::snprintf(pct, sizeof pct, "%.0f", 100.0 * stats.masked_share);
@@ -1365,8 +1365,7 @@ void TrainerSession::setup_val_views() {
 }
 
 void TrainerSession::set_downscale_cache(DataManagerConfig& dm) const {
-    dm.cache_progressive_images = cfg.cache_downscaled_images && !_resolution_stages.empty();
-    dm.cache_fitted_images = cfg.cache_downscaled_images;
+    dm.cache_downscaled_images = cfg.cache_downscaled_images;
     dm.image_dir = (fs::path(cfg.data) / cfg.image_dir).lexically_normal().string();
     const float d = cfg.train_resolution_divisor;
     if (!cfg.cache_downscaled_images || !(d >= 2.0f) || d != std::floor(d)) return;
@@ -1787,16 +1786,16 @@ void TrainerSession::setup_engine_steps() {
     if (cfg.primitive == "2dgs")
         for (int64_t i = 0; i < cap; i++) seed.scales[(size_t)i * 3 + 2] = kSurfelLogScaleZ;
     const int64_t K = ColorBasis{cfg.sh_degree, cfg.sb_lobes}.coeffs();
-    auto tv = [](std::vector<float>& v, std::vector<int64_t> shape) -> TorchTensorView {
-        return {(uint64_t)(uintptr_t)v.data(), (uint32_t)sizeof(float), std::move(shape)};
+    auto tv = [cap](std::vector<float>& v, int64_t width) {
+        return BufferView<2>(v.data(), 4, {cap, width});
     };
     set_data_3dgs(seed.num,
-                  tv(seed.means,       {cap, 3}),
-                  tv(seed.quats,       {cap, 4}),
-                  tv(seed.scales,      {cap, 3}),
-                  tv(seed.opacities,   {cap, 1}),
-                  tv(seed.features_dc, {cap, 3}),
-                  tv(seed.features_sh, {cap, K, 3}),
+                  tv(seed.means,       3),
+                  tv(seed.quats,       4),
+                  tv(seed.scales,      3),
+                  tv(seed.opacities,   1),
+                  tv(seed.features_dc, 3),
+                  BufferView<3>(seed.features_sh.data(), 4, {cap, K, 3}),
                   cfg.sb_lobes);
 
     // Binning granularity for the splat-tile intersection (0 = automatic).
@@ -1900,7 +1899,7 @@ void TrainerSession::setup_engine_steps() {
             log(divisor > 1 ? lfmt(lmsg::progressive_stage, {(long long)divisor, (long long)from})
                             : lfmt(lmsg::progressive_stage_full, {(long long)from}));
     }
-    set_downscale_cache(dm);   // after the stages, which it reads
+    set_downscale_cache(dm);
     engine_setup_data_manager(
         dm, ds.camera_models, ds.camera_distortions,
         ds.image_filenames,
@@ -2265,6 +2264,8 @@ void TrainerSession::observe_memory(int step, int64_t splats_ran) {
     for (int c = 0; c < (int)VramCategory::Count; ++c) {
         m.pool_used[c] = pool.used[c];
         m.pool_cap[c] = pool.cap[c];
+        m.pool_train[c] = pool.train[c];
+        m.pool_train_cap[c] = pool.train_cap[c];
     }
     m.scratch = engine_get_scratch_bytes();
     const DevicePool::ArenaPhases arena = DevicePool::global().arena_phases();
@@ -2273,8 +2274,11 @@ void TrainerSession::observe_memory(int step, int64_t splats_ran) {
         m.phase_pixels[p] = arena.peak[p].pixels;
         m.phase_splats[p] = arena.peak[p].splats;
         m.phase_capped[p] = arena.peak[p].capped;
+        m.train_pixels[p] = arena.train[p].pixels;
+        m.train_splats[p] = arena.train[p].splats;
+        m.train_capped[p] = arena.train[p].capped;
     }
-    engine_get_isect_peaks(m.isect_pairs, m.isect_count, m.isect_step);
+    engine_get_isect_peaks(m.isect_pairs, m.isect_count, m.isect_step, /*training=*/true);
     m.isect_finer = engine_bin_finer_isects();
     const backend::MemoryUsage mu = backend::memory_usage();
     m.has_process = mu.has_process;
@@ -3274,19 +3278,16 @@ void TrainerSession::render_and_score(int64_t sources, const ViewForward& forwar
                     const int64_t npx = B * H * W * Cc;
                     render.resize((size_t)npx);
                     gt.resize((size_t)npx);
-                    engine_copy_render_to_host(
-                        TorchTensorView{(uint64_t)(uintptr_t)render.data(), 4, {B, H, W, Cc}},
-                        TorchTensorView{0, 0, {}}, TorchTensorView{0, 0, {}},
-                        TorchTensorView{0, 0, {}}, TorchTensorView{0, 0, {}});
-                    engine_copy_gt_rgb_to_host(
-                        TorchTensorView{(uint64_t)(uintptr_t)gt.data(), 4, {B, H, W, Cc}});
+                    engine_copy_render_to_host(BufferView<4>(render.data(), 4, {B, H, W, Cc}),
+                                               {}, {}, {}, {});
+                    engine_copy_gt_rgb_to_host(BufferView<4>(gt.data(), 4, {B, H, W, Cc}));
                     // Bit 0 of the decoded mask: the pixels whose colour trains.
                     auto ms = engine_get_gt_alpha_shape();
                     const int64_t mh = std::get<1>(ms), mw = std::get<2>(ms);
                     if (std::get<0>(ms) == B && mh > 0 && mw > 0) {
                         std::vector<uint8_t> source((size_t)(B * mh * mw));
-                        engine_copy_gt_alpha_to_host(TorchTensorView{
-                            (uint64_t)(uintptr_t)source.data(), 1, {B, mh, mw, 1}});
+                        engine_copy_gt_alpha_to_host(
+                            BufferView<4>(source.data(), 1, {B, mh, mw, 1}));
                         mask.resize((size_t)(B * H * W));
                         for (int64_t b = 0; b < B; ++b)
                             for (int64_t y = 0; y < H; ++y)

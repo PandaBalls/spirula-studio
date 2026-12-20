@@ -107,6 +107,9 @@ const std::vector<Tool>& tools() {
         {app::kToolE57, &cmsg::tool_e57, spirula_e57_main},
         {app::kToolLidar, &cmsg::tool_lidar, spirula_lidar_main},
 #endif
+#ifdef SS_TOOL_ROSBAG
+        {app::kToolRosbag, &cmsg::tool_rosbag, spirula_rosbag_main},
+#endif
 #ifdef SS_TOOL_ENCODE
         {app::kToolEncode, &cmsg::tool_encode, spirula_encode_main},
 #endif
@@ -194,12 +197,18 @@ void print_licence(const char* name, const char* text) {
     std::printf("\n%s\n\n%s", name, spirula::i18n::ascii_copy(text));
 }
 
-#ifdef SS_TOOL_SAM
+#if defined(SS_TOOL_SAM) || defined(SS_TOOL_GEOMETRY)
 // The terms of the weights the inference layer downloads. Shown here, never put
 // to the user to accept: GPLv3 allows no further restrictions, and these ask none.
 void print_model_licenses() {
     namespace lic = spirula::license;
     std::printf("\n%s\n", cmsg::licenses_models_heading.get());
+    print_licence("Spirula geometry and masks (Apache-2.0)\n"
+                  "https://github.com/harry7557558/spirula-vision-models\n"
+                  "Part of their weights start from LingBot-Vision:\n"
+                  "https://github.com/Robbyant/lingbot-vision/blob/main/LICENSE",
+                  lic::kLingbotVisionApache);
+#ifdef SS_TOOL_SAM
     print_licence("SAM 2.1 (Meta)\nhttps://github.com/facebookresearch/sam2/blob/main/LICENSE",
                   lic::kSam2Apache);
     print_licence("Grounding DINO (IDEA Research)\n"
@@ -207,6 +216,7 @@ void print_model_licenses() {
                   lic::kGdinoApache);
     print_licence("BiRefNet\nhttps://github.com/ZhengPeng7/BiRefNet/blob/main/LICENSE",
                   lic::kBirefnetMit);
+#endif
 }
 #endif
 
@@ -236,7 +246,7 @@ void print_licenses() {
     print_licence("Noto Sans CJK (CJK fonts)\nCopyright 2014-2021 Adobe (http://www.adobe.com/).",
                   lic::kOflNotoSansCjk);
 #endif
-#ifdef SS_TOOL_SAM
+#if defined(SS_TOOL_SAM) || defined(SS_TOOL_GEOMETRY)
     print_model_licenses();
 #endif
 }

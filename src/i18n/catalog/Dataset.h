@@ -255,6 +255,12 @@ SS_MSG(gamut_adobergb,
     PT("Adobe RGB"), IT("Adobe RGB"), NL("Adobe RGB"), RU("Adobe RGB"),
     TR("Adobe RGB"));
 
+SS_MSG(gamut_prophotorgb,
+    EN("ProPhoto RGB"), JA("ProPhoto RGB"), ZH_HANS("ProPhoto RGB"),
+    ZH_HANT("ProPhoto RGB"), KO("ProPhoto RGB"), DE("ProPhoto RGB"),
+    FR("ProPhoto RGB"), ES("ProPhoto RGB"), PT("ProPhoto RGB"),
+    IT("ProPhoto RGB"), NL("ProPhoto RGB"), RU("ProPhoto RGB"), TR("ProPhoto RGB"));
+
 SS_MSG(gamut_dcip3,
     EN("DCI-P3"), JA("DCI-P3"), ZH_HANS("DCI-P3"), ZH_HANT("DCI-P3"), KO("DCI-P3"),
     DE("DCI-P3"), FR("DCI-P3"), ES("DCI-P3"), PT("DCI-P3"), IT("DCI-P3"),
@@ -407,6 +413,36 @@ SS_MSG(show_run_preview_help,
     NL("Toont uitgepakte beelden, koppelingen of het groeiende model van de huidige stap. Uitgesloten delen zijn rood om de prompt te controleren."),
     RU("Показывает извлечённые кадры, совпадения или строящуюся модель текущего этапа. Исключённые области красные: проверьте результат запроса."),
     TR("Geçerli adımın çıkarılan karelerini, eşleşmelerini veya oluşan modelini gösterir. İstemi denetlemek için dışlanan alanlar kırmızı gösterilir."));
+
+SS_MSG(preview_follow,
+    EN("Follow the run"),
+    JA("実行に追従"),
+    ZH_HANS("跟随运行进度"),
+    ZH_HANT("跟隨執行進度"),
+    KO("실행 따라가기"),
+    DE("Dem Lauf folgen"),
+    FR("Suivre l'exécution"),
+    ES("Seguir la ejecución"),
+    PT("Acompanhar a execução"),
+    IT("Segui l'esecuzione"),
+    NL("De run volgen"),
+    RU("Следить за запуском"),
+    TR("Çalışmayı izle"));
+
+SS_MSG(preview_follow_help,
+    EN("Show the view of the step that is running. Picking a view turns this off."),
+    JA("実行中の工程の表示に切り替え続けます。表示を選ぶとオフになります。"),
+    ZH_HANS("始终显示正在运行的步骤的视图。手动选择视图后会关闭。"),
+    ZH_HANT("一律顯示正在執行的步驟的檢視。手動選擇檢視後會關閉。"),
+    KO("지금 실행 중인 단계의 보기를 보여 줍니다. 보기를 직접 고르면 꺼집니다."),
+    DE("Zeigt die Ansicht des laufenden Schritts. Eine Ansicht zu wählen schaltet dies aus."),
+    FR("Affiche la vue de l'étape en cours. Choisir une vue désactive cette option."),
+    ES("Muestra la vista del paso en curso. Elegir una vista lo desactiva."),
+    PT("Mostra a vista da etapa em andamento. Escolher uma vista desativa esta opção."),
+    IT("Mostra la vista del passo in corso. Scegliere una vista disattiva l'opzione."),
+    NL("Toont de weergave van de lopende stap. Een weergave kiezen zet dit uit."),
+    RU("Показывает вид текущего этапа. Выбор вида отключает слежение."),
+    TR("Çalışan adımın görünümünü gösterir. Bir görünüm seçmek bunu kapatır."));
 
 // ---------------------------------------------------------------------------
 // What the preview panel shows: frames, the match matrix, the model
@@ -969,19 +1005,19 @@ SS_MSG(sharpness_apply,
     TR("Veri kümesine uygula"));
 
 SS_MSG(sharpness_view_help,
-    EN("Green is sharp, red is twice the blur threshold; rejected frames are dimmed. Adjust settings, click to inspect, Ctrl+scroll to resize."),
-    JA("緑は鮮明、赤はぼけ閾値の2倍で、除外フレームは暗く表示します。設定を調整し、クリックで確認、Ctrl＋スクロールで拡縮します。"),
-    ZH_HANS("绿色表示清晰，红色表示模糊达到阈值两倍，被排除帧变暗。调整设置、点击查看，Ctrl+滚轮缩放。"),
-    ZH_HANT("綠色表示清晰，紅色表示模糊達到閾值兩倍，被排除影格變暗。調整設定、點擊查看，Ctrl+滾輪縮放。"),
-    KO("초록은 선명, 빨강은 흐림 기준의 두 배, 제외 프레임은 흐리게 표시됩니다. 설정 조정, 클릭으로 확인, Ctrl+스크롤로 크기를 바꿉니다."),
-    DE("Grün: scharf; Rot: doppelte Unschärfeschwelle; Ausschlüsse gedimmt. Einstellungen ändern, per Klick prüfen, Ctrl+Scroll ändert die Bildgröße."),
-    FR("Vert : net ; rouge : deux fois le seuil ; rejets assombris. Ajuster les réglages, cliquer pour inspecter, Ctrl+défilement redimensionne."),
-    ES("Verde: nítido; rojo: doble del umbral; descartes atenuados. Ajusta valores, haz clic para ver, Ctrl+rueda cambia el tamaño."),
-    PT("Verde: nítido; vermelho: dobro do limiar; rejeitados escurecidos. Ajuste valores, clique para ver, Ctrl+roda muda o tamanho."),
-    IT("Verde: nitido; rosso: doppio della soglia; scarti attenuati. Regolare i valori, clic per vedere, Ctrl+rotella cambia dimensione."),
-    NL("Groen: scherp; rood: dubbele drempel; afgewezen beelden gedimd. Wijzig instellingen, klik voor inspectie, Ctrl+scroll verandert de grootte."),
-    RU("Зелёный — резко, красный — двойной порог, отклонённые затемнены. Меняйте настройки, кликайте для просмотра; Ctrl+прокрутка меняет размер."),
-    TR("Yeşil net, kırmızı bulanıklık eşiğinin iki katı; elenenler soluktur. Ayarları değiştirin, incelemek için tıklayın, Ctrl+kaydırma boyutlandırır."));
+    EN("Green is sharp, red is twice the blur threshold; rejected frames are dimmed. Adjust settings, click to inspect, {0}+scroll to resize."),
+    JA("緑は鮮明、赤はぼけ閾値の2倍で、除外フレームは暗く表示します。設定を調整し、クリックで確認、{0}＋スクロールで拡縮します。"),
+    ZH_HANS("绿色表示清晰，红色表示模糊达到阈值两倍，被排除帧变暗。调整设置、点击查看，{0}+滚轮缩放。"),
+    ZH_HANT("綠色表示清晰，紅色表示模糊達到閾值兩倍，被排除影格變暗。調整設定、點擊查看，{0}+滾輪縮放。"),
+    KO("초록은 선명, 빨강은 흐림 기준의 두 배, 제외 프레임은 흐리게 표시됩니다. 설정 조정, 클릭으로 확인, {0}+스크롤로 크기를 바꿉니다."),
+    DE("Grün: scharf; Rot: doppelte Unschärfeschwelle; Ausschlüsse gedimmt. Einstellungen ändern, per Klick prüfen, {0}+Scroll ändert die Bildgröße."),
+    FR("Vert : net ; rouge : deux fois le seuil ; rejets assombris. Ajuster les réglages, cliquer pour inspecter, {0}+défilement redimensionne."),
+    ES("Verde: nítido; rojo: doble del umbral; descartes atenuados. Ajusta valores, haz clic para ver, {0}+rueda cambia el tamaño."),
+    PT("Verde: nítido; vermelho: dobro do limiar; rejeitados escurecidos. Ajuste valores, clique para ver, {0}+roda muda o tamanho."),
+    IT("Verde: nitido; rosso: doppio della soglia; scarti attenuati. Regolare i valori, clic per vedere, {0}+rotella cambia dimensione."),
+    NL("Groen: scherp; rood: dubbele drempel; afgewezen beelden gedimd. Wijzig instellingen, klik voor inspectie, {0}+scroll verandert de grootte."),
+    RU("Зелёный — резко, красный — двойной порог, отклонённые затемнены. Меняйте настройки, кликайте для просмотра; {0}+прокрутка меняет размер."),
+    TR("Yeşil net, kırmızı bulanıklık eşiğinin iki katı; elenenler soluktur. Ayarları değiştirin, incelemek için tıklayın, {0}+kaydırma boyutlandırır."));
 
 SS_MSG(sharpness_counts,
     EN("{0}: kept {1}, blurry {2}, too similar {3}"),
@@ -2103,19 +2139,19 @@ SS_MSG(camera_lens_per_input,
     TR("Girdi başına kamera / objektif"));
 
 SS_MSG(camera_lens_per_input_help,
-    EN("Each input's lens model; starting focal lengths are under Advanced > Mapping. A 360 file’s two lenses share a row but stay two cameras."),
-    JA("入力ごとのレンズモデルです。焦点距離の初期値は「詳細設定 > 再構成」にあります。360度ファイルの2つのレンズはこの行を共有しますが、別々のカメラです。"),
-    ZH_HANS("每个输入的镜头模型；焦距初值在“高级 > 重建”中。360 文件的两个镜头共用一行，但仍是两台相机。"),
-    ZH_HANT("每個輸入的鏡頭模型；焦距初值在「進階 > 重建」中。360 檔案的兩個鏡頭共用一列，但仍是兩台相機。"),
-    KO("입력마다의 렌즈 모델입니다. 초점 거리 시작값은 고급 > 재구성에 있습니다. 360 파일의 두 렌즈는 한 행을 쓰지만 카메라는 둘입니다."),
-    DE("Objektivmodell je Eingabe; Startbrennweiten unter Erweitert > Rekonstruktion. Die zwei Objektive einer 360°-Datei teilen eine Zeile, bleiben aber zwei Kameras."),
-    FR("Modèle d’objectif par entrée ; focales de départ dans Avancé > Reconstruction. Les deux objectifs d’un fichier 360° partagent une ligne mais restent deux caméras."),
-    ES("Modelo de objetivo por entrada; focales iniciales en Avanzado > Reconstrucción. Los dos objetivos de un archivo 360° comparten fila, pero son dos cámaras."),
-    PT("Modelo de lente por entrada; focais iniciais em Avançado > Reconstrução. As duas lentes de um ficheiro 360° partilham a linha, mas são duas câmaras."),
-    IT("Modello di obiettivo per ingresso; focali iniziali in Avanzate > Ricostruzione. I due obiettivi di un file 360° condividono la riga, ma sono due camere."),
-    NL("Lensmodel per invoer; beginbrandpunten onder Geavanceerd > Reconstructie. De twee lenzen van een 360°-bestand delen een rij, maar blijven twee camera’s."),
-    RU("Модель объектива для каждого входа; начальные фокусы — в «Дополнительно > Реконструкция». Два объектива файла 360° делят строку, но это две камеры."),
-    TR("Girdi başına mercek modeli; başlangıç odakları Gelişmiş > Yeniden kurma altında. 360° dosyasının iki merceği bir satırı paylaşır ama iki kameradır."));
+    EN("Each input's lens model, and each camera's of a ROS bag. Starting focal lengths are under Advanced > Mapping. A 360 file's two lenses share a row."),
+    JA("入力ごと、ROS bag ではカメラごとのレンズモデルです。焦点距離の初期値は「詳細設定 > 再構成」にあります。360度ファイルの2つのレンズは1行を共有します。"),
+    ZH_HANS("每个输入的镜头模型，ROS bag 则每台相机一个。焦距初值在“高级 > 重建”中。360 文件的两个镜头共用一行。"),
+    ZH_HANT("每個輸入的鏡頭模型，ROS bag 則每台相機一個。焦距初值在「進階 > 重建」中。360 檔案的兩個鏡頭共用一列。"),
+    KO("입력마다, ROS bag은 카메라마다의 렌즈 모델입니다. 초점 거리 시작값은 고급 > 재구성에 있습니다. 360 파일의 두 렌즈는 한 행을 씁니다."),
+    DE("Objektivmodell je Eingabe, bei einem ROS-Bag je Kamera. Startbrennweiten unter Erweitert > Rekonstruktion. Die zwei Objektive einer 360°-Datei teilen eine Zeile."),
+    FR("Modèle d’objectif par entrée, et par caméra d’un bag ROS. Focales de départ dans Avancé > Reconstruction. Les deux objectifs d’un fichier 360° partagent une ligne."),
+    ES("Modelo de objetivo por entrada, y por cámara de un bag de ROS. Focales iniciales en Avanzado > Reconstrucción. Los dos objetivos de un archivo 360° comparten fila."),
+    PT("Modelo de lente por entrada, e por câmara de um bag ROS. Focais iniciais em Avançado > Reconstrução. As duas lentes de um ficheiro 360° partilham a linha."),
+    IT("Modello di obiettivo per ingresso, e per camera di un bag ROS. Focali iniziali in Avanzate > Ricostruzione. I due obiettivi di un file 360° condividono la riga."),
+    NL("Lensmodel per invoer, en per camera van een ROS-bag. Beginbrandpunten onder Geavanceerd > Reconstructie. De twee lenzen van een 360°-bestand delen een rij."),
+    RU("Модель объектива для каждого входа, а в ROS bag — для каждой камеры. Начальные фокусы — в «Дополнительно > Реконструкция». Два объектива файла 360° делят строку."),
+    TR("Girdi başına, ROS bag'de kamera başına mercek modeli. Başlangıç odakları Gelişmiş > Yeniden kurma altında. 360° dosyasının iki merceği bir satırı paylaşır."));
 
 SS_MSG(focal_exact,
     EN("Exact"),
@@ -4767,19 +4803,19 @@ SS_MSG(mask_max_size_help,
     TR("İşleme maskesinin uzun kenarını sınırlar. Küçük değer hızlandırır, kenarları kabalaştırır. Çıktı kaynak çözünürlüğündedir. 0 sınırı kaldırır."));
 
 SS_MSG(mask_memory,
-    EN("Track objects across frames"),
-    JA("フレームをまたいで物体を追跡する"),
-    ZH_HANS("跨帧跟踪物体"),
-    ZH_HANT("跨影格追蹤物體"),
-    KO("프레임을 넘어 물체 추적"),
-    DE("Objekte über Bilder hinweg verfolgen"),
-    FR("Suivre les objets d'une image à l'autre"),
-    ES("Seguir los objetos entre fotogramas"),
-    PT("Seguir os objetos entre quadros"),
-    IT("Seguire gli oggetti tra i fotogrammi"),
-    NL("Objecten over beelden heen volgen"),
-    RU("Отслеживать объекты между кадрами"),
-    TR("Nesneleri kareler boyunca izle"));
+    EN("Track objects named in text"),
+    JA("テキストで指定した物体を追跡"),
+    ZH_HANS("跟踪文字指定的物体"),
+    ZH_HANT("追蹤文字指定的物體"),
+    KO("텍스트로 지정한 객체 추적"),
+    DE("Per Text benannte Objekte verfolgen"),
+    FR("Suivre les objets nommés dans le texte"),
+    ES("Seguir objetos indicados por texto"),
+    PT("Seguir objetos indicados por texto"),
+    IT("Seguire gli oggetti indicati nel testo"),
+    NL("Objecten volgen die in tekst zijn genoemd"),
+    RU("Отслеживать объекты из текста"),
+    TR("Metinde belirtilen nesneleri izle"));
 
 SS_MSG(mask_memory_help,
     EN("Tracks objects across frames, including brief disappearances. Adds a pass per object per frame. Clicked objects always use tracking."),
@@ -5595,6 +5631,18 @@ SS_MSG(subj_window_glass,
     PT("Vidro da janela"), IT("Vetro della finestra"), NL("Ruit"), RU("Оконное стекло"),
     TR("Pencere camı"));
 
+SS_MSG(subj_glass,
+    EN("Glass"), JA("ガラス"), ZH_HANS("玻璃"), ZH_HANT("玻璃"),
+    KO("유리"), DE("Glas"), FR("Verre"), ES("Cristal"),
+    PT("Vidro"), IT("Vetro"), NL("Glas"), RU("Стекло"),
+    TR("Cam"));
+
+SS_MSG(subj_lens_border,
+    EN("Outside the lens"), JA("レンズの外"), ZH_HANS("镜头以外"), ZH_HANT("鏡頭以外"),
+    KO("렌즈 바깥"), DE("Außerhalb der Linse"), FR("Hors de l’objectif"),
+    ES("Fuera de la lente"), PT("Fora da lente"), IT("Fuori dall’obiettivo"),
+    NL("Buiten de lens"), RU("За краем объектива"), TR("Lensin dışı"));
+
 SS_MSG(subj_flag,
     EN("Flag"), JA("旗"), ZH_HANS("旗帜"), ZH_HANT("旗幟"),
     KO("깃발"), DE("Fahne"), FR("Drapeau"), ES("Bandera"),
@@ -5744,6 +5792,21 @@ SS_MSG(preview_legend,
        "не останется только лишнее."),
     TR("Kırmızı = yeniden oluşturmadan çıkarılır. Yalnızca gitmesini "
        "istedikleriniz kırmızı olana dek istemi ayarlayın."));
+
+SS_MSG(preview_legend_classes,
+    EN("Red = removed from the reconstruction. Tick what you want gone."),
+    JA("赤は再構成から取り除かれる部分です。消したいものにチェックを入れてください。"),
+    ZH_HANS("红色 = 会从重建中剔除。勾选你想去掉的东西。"),
+    ZH_HANT("紅色 = 會從重建中剔除。勾選你想去掉的東西。"),
+    KO("빨강 = 재구성에서 제외됩니다. 없애고 싶은 것을 선택하세요."),
+    DE("Rot = fällt aus der Rekonstruktion heraus. Anhaken, was verschwinden soll."),
+    FR("Rouge = retiré de la reconstruction. Cochez ce que vous voulez supprimer."),
+    ES("Rojo = se elimina de la reconstrucción. Marque lo que quiere quitar."),
+    PT("Vermelho = removido da reconstrução. Marque o que quer tirar."),
+    IT("Rosso = tolto dalla ricostruzione. Spunti ciò che vuole eliminare."),
+    NL("Rood = valt uit de reconstructie. Vink aan wat weg moet."),
+    RU("Красное — то, что уйдёт из реконструкции. Отметьте, что нужно убрать."),
+    TR("Kırmızı = yeniden oluşturmadan çıkarılır. Gitmesini istediklerinizi işaretleyin."));
 
 SS_MSG(preview_polarity_help,
     EN("\"Remove\" is for distractors -- people, cars, the photographer's shadow. \"Keep only\" is for object captures, where everything but the subject should be ignored."),
@@ -6112,19 +6175,19 @@ SS_MSG(stencil_shrink,
     TR("Daralt"));
 
 SS_MSG(stencil_shrink_help,
-    EN("Shrinks the detected radius by this percentage. Ctrl+click to enter a value. For an offset or uneven border, edit the border ellipse."),
-    JA("検出した半径をこの割合だけ縮めます。Ctrl+クリックで数値を入力できます。境界がずれている場合は楕円を編集してください。"),
-    ZH_HANS("按此百分比缩小检测出的半径。Ctrl+单击可输入数值。边界偏心或不均匀时，可编辑边界椭圆。"),
-    ZH_HANT("按此百分比縮小偵測出的半徑。Ctrl+點擊可輸入數值。邊界偏心或不均勻時，可編輯邊界橢圓。"),
-    KO("감지된 반지름을 이 비율만큼 줄입니다. Ctrl+클릭으로 값을 입력합니다. 경계가 치우치거나 고르지 않으면 경계 타원을 편집하세요."),
-    DE("Verkleinert den erkannten Radius um diesen Prozentsatz. Strg+Klick zur Werteingabe. Bei versetztem oder ungleichmäßigem Rand die Randellipse bearbeiten."),
-    FR("Réduit le rayon détecté de ce pourcentage. Ctrl+clic pour saisir une valeur. Si le bord est décentré ou irrégulier, modifiez son ellipse."),
-    ES("Reduce el radio detectado en este porcentaje. Ctrl+clic para introducir un valor. Si el borde está desplazado o es irregular, edita su elipse."),
-    PT("Reduz o raio detectado nesta porcentagem. Ctrl+clique para inserir um valor. Se a borda estiver deslocada ou irregular, edite sua elipse."),
-    IT("Riduce il raggio rilevato di questa percentuale. Ctrl+clic per inserire un valore. Se il bordo è decentrato o irregolare, modifica la sua ellisse."),
-    NL("Verkleint de gedetecteerde straal met dit percentage. Ctrl+klik om een waarde in te voeren. Bewerk de randellips bij een verschoven of onregelmatige rand."),
-    RU("Уменьшает найденный радиус на указанный процент. Ctrl+щелчок для ввода значения. Если граница смещена или неровная, измените её эллипс."),
-    TR("Algılanan yarıçapı bu yüzde kadar küçültür. Değer girmek için Ctrl+tıklayın. Sınır kaymış veya düzensizse sınır elipsini düzenleyin."));
+    EN("Shrinks the detected radius by this percentage. {0}+click to enter a value. For an offset or uneven border, edit the border ellipse."),
+    JA("検出した半径をこの割合だけ縮めます。{0}+クリックで数値を入力できます。境界がずれている場合は楕円を編集してください。"),
+    ZH_HANS("按此百分比缩小检测出的半径。{0}+单击可输入数值。边界偏心或不均匀时，可编辑边界椭圆。"),
+    ZH_HANT("按此百分比縮小偵測出的半徑。{0}+點擊可輸入數值。邊界偏心或不均勻時，可編輯邊界橢圓。"),
+    KO("감지된 반지름을 이 비율만큼 줄입니다. {0}+클릭으로 값을 입력합니다. 경계가 치우치거나 고르지 않으면 경계 타원을 편집하세요."),
+    DE("Verkleinert den erkannten Radius um diesen Prozentsatz. {0}+Klick zur Werteingabe. Bei versetztem oder ungleichmäßigem Rand die Randellipse bearbeiten."),
+    FR("Réduit le rayon détecté de ce pourcentage. {0}+clic pour saisir une valeur. Si le bord est décentré ou irrégulier, modifiez son ellipse."),
+    ES("Reduce el radio detectado en este porcentaje. {0}+clic para introducir un valor. Si el borde está desplazado o es irregular, edita su elipse."),
+    PT("Reduz o raio detectado nesta porcentagem. {0}+clique para inserir um valor. Se a borda estiver deslocada ou irregular, edite sua elipse."),
+    IT("Riduce il raggio rilevato di questa percentuale. {0}+clic per inserire un valore. Se il bordo è decentrato o irregolare, modifica la sua ellisse."),
+    NL("Verkleint de gedetecteerde straal met dit percentage. {0}+klik om een waarde in te voeren. Bewerk de randellips bij een verschoven of onregelmatige rand."),
+    RU("Уменьшает найденный радиус на указанный процент. {0}+щелчок для ввода значения. Если граница смещена или неровная, измените её эллипс."),
+    TR("Algılanan yarıçapı bu yüzde kadar küçültür. Değer girmek için {0}+tıklayın. Sınır kaymış veya düzensizse sınır elipsini düzenleyin."));
 
 SS_MSG(stencil_edit_border,
     EN("Edit border ellipse"), JA("境界の楕円を編集"),
@@ -6219,19 +6282,19 @@ SS_MSG(stencil_shapes,
     TR("Bir alanı kapat"));
 
 SS_MSG(stencil_shapes_help,
-    EN("Draw exclusions with the tools above. Subtract or Ctrl draws areas to keep, such as a lens circle. Ctrl+Z undoes."),
-    JA("上のツールで除外領域を描きます。「差し引き」かCtrlでレンズ円など残す領域を描きます。Ctrl+Zで戻します。"),
-    ZH_HANS("用上方工具绘制排除区域。减去或 Ctrl 绘制要保留的区域，如镜头圆形。Ctrl+Z 撤销。"),
-    ZH_HANT("用上方工具繪製排除區域。減去或 Ctrl 繪製要保留的區域，如鏡頭圓形。Ctrl+Z 復原。"),
-    KO("위 도구로 제외 영역을 그립니다. 빼기 또는 Ctrl로 렌즈 원 같은 유지 영역을 그립니다. Ctrl+Z는 실행 취소입니다."),
-    DE("Mit den Werkzeugen oben Ausschlüsse zeichnen. Subtrahieren oder Ctrl zeichnet zu behaltende Bereiche, etwa den Objektivkreis. Ctrl+Z macht rückgängig."),
-    FR("Dessinez les exclusions avec les outils ci-dessus. Soustraire ou Ctrl dessine ce qu’il faut garder, comme le cercle de l’objectif. Ctrl+Z annule."),
-    ES("Dibuja exclusiones con las herramientas de arriba. Restar o Ctrl dibuja zonas a conservar, como el círculo de lente. Ctrl+Z deshace."),
-    PT("Desenhe exclusões com as ferramentas acima. Subtrair ou Ctrl desenha áreas a manter, como o círculo da lente. Ctrl+Z anula."),
-    IT("Disegnare esclusioni con gli strumenti sopra. Sottrai o Ctrl disegna aree da tenere, come il cerchio della lente. Ctrl+Z annulla."),
-    NL("Teken uitsluitingen met de gereedschappen bovenaan. Aftrekken of Ctrl tekent te behouden delen, zoals de lenscirkel. Ctrl+Z maakt ongedaan."),
-    RU("Рисуйте исключения инструментами сверху. Вычитание или Ctrl рисует сохраняемые области, например круг объектива. Ctrl+Z отменяет."),
-    TR("Üstteki araçlarla dışlanan alanları çizin. Çıkar veya Ctrl, mercek çemberi gibi tutulacak alanları çizer. Ctrl+Z geri alır."));
+    EN("Draw exclusions with the tools above. Subtract or {0} draws areas to keep, such as a lens circle. {0}+Z undoes."),
+    JA("上のツールで除外領域を描きます。「差し引き」か{0}でレンズ円など残す領域を描きます。{0}+Zで戻します。"),
+    ZH_HANS("用上方工具绘制排除区域。减去或 {0} 绘制要保留的区域，如镜头圆形。{0}+Z 撤销。"),
+    ZH_HANT("用上方工具繪製排除區域。減去或 {0} 繪製要保留的區域，如鏡頭圓形。{0}+Z 復原。"),
+    KO("위 도구로 제외 영역을 그립니다. 빼기 또는 {0}로 렌즈 원 같은 유지 영역을 그립니다. {0}+Z는 실행 취소입니다."),
+    DE("Mit den Werkzeugen oben Ausschlüsse zeichnen. Subtrahieren oder {0} zeichnet zu behaltende Bereiche, etwa den Objektivkreis. {0}+Z macht rückgängig."),
+    FR("Dessinez les exclusions avec les outils ci-dessus. Soustraire ou {0} dessine ce qu’il faut garder, comme le cercle de l’objectif. {0}+Z annule."),
+    ES("Dibuja exclusiones con las herramientas de arriba. Restar o {0} dibuja zonas a conservar, como el círculo de lente. {0}+Z deshace."),
+    PT("Desenhe exclusões com as ferramentas acima. Subtrair ou {0} desenha áreas a manter, como o círculo da lente. {0}+Z anula."),
+    IT("Disegnare esclusioni con gli strumenti sopra. Sottrai o {0} disegna aree da tenere, come il cerchio della lente. {0}+Z annulla."),
+    NL("Teken uitsluitingen met de gereedschappen bovenaan. Aftrekken of {0} tekent te behouden delen, zoals de lenscirkel. {0}+Z maakt ongedaan."),
+    RU("Рисуйте исключения инструментами сверху. Вычитание или {0} рисует сохраняемые области, например круг объектива. {0}+Z отменяет."),
+    TR("Üstteki araçlarla dışlanan alanları çizin. Çıkar veya {0}, mercek çemberi gibi tutulacak alanları çizer. {0}+Z geri alır."));
 
 SS_MSG(stencil_shape_box,
     EN("Box {0}"),       JA("四角 {0}"),      ZH_HANS("方框 {0}"),  ZH_HANT("方框 {0}"),
@@ -6264,19 +6327,19 @@ SS_MSG(stencil_tool_select,
     NL("Selecteren"),    RU("Выбор"),         TR("Seç"));
 
 SS_MSG(stencil_tool_select_help,
-    EN("Click a shape or a point to select it, drag to move it, or drag a shape's white dots to resize.\n- Shift or Ctrl+click adds or drops one; dragging on empty space box-selects.\n- Ctrl+A: all. Ctrl+I: invert. Ctrl+D or Esc: none. Delete: remove.\n- A lone pen shape shows its anchors and handles to drag."),
-    JA("図形かポイントをクリックで選択、ドラッグで移動、図形の白い点のドラッグで大きさを変えます。\n- Shift か Ctrl+クリックで追加・解除、空いた所のドラッグで囲んで選択します。\n- Ctrl+A: すべて。Ctrl+I: 反転。Ctrl+D か Esc: 解除。Delete: 削除。\n- ペン図形を一つだけ選ぶと、点とハンドルをドラッグできます。"),
-    ZH_HANS("单击图形或提示点即可选中，拖动可移动，拖动图形的白点可改变大小。\n- Shift 或 Ctrl+单击可加选或取消；在空白处拖动可框选。\n- Ctrl+A：全选。Ctrl+I：反选。Ctrl+D 或 Esc：取消。Delete：删除。\n- 只选中一个钢笔形状时，可拖动其锚点和手柄。"),
-    ZH_HANT("點一下圖形或提示點即可選取，拖曳可移動，拖曳圖形的白點可改變大小。\n- Shift 或 Ctrl+點擊可加選或取消；在空白處拖曳可框選。\n- Ctrl+A：全選。Ctrl+I：反選。Ctrl+D 或 Esc：取消。Delete：刪除。\n- 只選取一個鋼筆形狀時，可拖曳其錨點和控制把手。"),
-    KO("도형이나 포인트를 클릭하면 선택되고, 끌면 옮겨지며, 도형의 흰 점을 끌면 크기가 바뀝니다.\n- Shift나 Ctrl+클릭으로 더하거나 빼고, 빈 곳을 끌면 상자로 선택합니다.\n- Ctrl+A: 모두. Ctrl+I: 반전. Ctrl+D나 Esc: 해제. Delete: 삭제.\n- 펜 도형 하나만 고르면 앵커와 핸들을 끌 수 있습니다."),
-    DE("Klick wählt eine Form oder einen Punkt, Ziehen verschiebt; weiße Punkte einer Form ändern die Größe.\n- Umschalt- oder Strg+Klick nimmt eine hinzu oder heraus; Ziehen auf freier Fläche wählt per Rahmen.\n- Strg+A: alle. Strg+I: umkehren. Strg+D oder Esc: keine. Entf: löschen.\n- Eine einzelne Zeichenstift-Form zeigt ihre Anker und Griffe zum Ziehen."),
-    FR("Un clic choisit une forme ou un point, un glissé le déplace, les points blancs d'une forme la redimensionnent.\n- Maj ou Ctrl+clic en ajoute ou en retire une ; glisser sur le vide sélectionne par cadre.\n- Ctrl+A : tout. Ctrl+I : inverser. Ctrl+D ou Échap : rien. Suppr : supprimer.\n- Une forme à la plume seule montre ses ancres et poignées à faire glisser."),
-    ES("Un clic elige una forma o un punto; arrastrar lo mueve y los puntos blancos de una forma cambian su tamaño.\n- Mayús o Ctrl+clic añade o quita una; arrastrar en un hueco selecciona con un recuadro.\n- Ctrl+A: todo. Ctrl+I: invertir. Ctrl+D o Esc: nada. Supr: borrar.\n- Una forma de pluma sola muestra sus anclas y tiradores para arrastrar."),
-    PT("Um clique escolhe uma forma ou um ponto; arrastar o move e os pontos brancos de uma forma mudam o tamanho.\n- Shift ou Ctrl+clique adiciona ou tira uma; arrastar no vazio seleciona com um retângulo.\n- Ctrl+A: tudo. Ctrl+I: inverter. Ctrl+D ou Esc: nada. Delete: apagar.\n- Uma forma da caneta sozinha mostra suas âncoras e alças para arrastar."),
-    IT("Un clic sceglie una forma o un punto; trascinare lo sposta e i punti bianchi di una forma la ridimensionano.\n- Maiusc o Ctrl+clic ne aggiunge o toglie una; trascinare nel vuoto seleziona con un riquadro.\n- Ctrl+A: tutto. Ctrl+I: inverti. Ctrl+D o Esc: niente. Canc: elimina.\n- Una forma a penna da sola mostra ancoraggi e maniglie da trascinare."),
-    NL("Een klik kiest een vorm of een punt; slepen verplaatst het en de witte stippen van een vorm schalen hem.\n- Shift of Ctrl+klik voegt toe of haalt weg; slepen op een lege plek selecteert met een kader.\n- Ctrl+A: alles. Ctrl+I: omkeren. Ctrl+D of Esc: niets. Delete: verwijderen.\n- Eén losse penvorm toont zijn ankers en grepen om te slepen."),
-    RU("Щелчок выбирает фигуру или точку, перетаскивание двигает, белые точки фигуры меняют её размер.\n- Shift или Ctrl+щелчок добавляет или убирает фигуру; протяжка по пустому месту выделяет рамкой.\n- Ctrl+A: все. Ctrl+I: обратить. Ctrl+D или Esc: снять. Delete: удалить.\n- У одной фигуры пером видны опорные точки и ручки для перетаскивания."),
-    TR("Tıklamak bir şekli ya da noktayı seçer, sürüklemek taşır, bir şeklin beyaz noktaları boyutlandırır.\n- Shift veya Ctrl+tık bir şekil ekler ya da çıkarır; boş yerde sürüklemek çerçeveyle seçer.\n- Ctrl+A: tümü. Ctrl+I: tersine çevir. Ctrl+D veya Esc: hiçbiri. Delete: sil.\n- Tek başına seçili bir kalem şekli, sürüklenecek çapalarını ve tutamaçlarını gösterir."));
+    EN("Click a shape or a point to select it, drag to move it, or drag a shape's white dots to resize.\n- Shift or {0}+click adds or drops one; dragging on empty space box-selects.\n- {0}+A: all. {0}+I: invert. {0}+D or Esc: none. Delete: remove.\n- A lone pen shape shows its anchors and handles to drag."),
+    JA("図形かポイントをクリックで選択、ドラッグで移動、図形の白い点のドラッグで大きさを変えます。\n- Shift か {0}+クリックで追加・解除、空いた所のドラッグで囲んで選択します。\n- {0}+A: すべて。{0}+I: 反転。{0}+D か Esc: 解除。Delete: 削除。\n- ペン図形を一つだけ選ぶと、点とハンドルをドラッグできます。"),
+    ZH_HANS("单击图形或提示点即可选中，拖动可移动，拖动图形的白点可改变大小。\n- Shift 或 {0}+单击可加选或取消；在空白处拖动可框选。\n- {0}+A：全选。{0}+I：反选。{0}+D 或 Esc：取消。Delete：删除。\n- 只选中一个钢笔形状时，可拖动其锚点和手柄。"),
+    ZH_HANT("點一下圖形或提示點即可選取，拖曳可移動，拖曳圖形的白點可改變大小。\n- Shift 或 {0}+點擊可加選或取消；在空白處拖曳可框選。\n- {0}+A：全選。{0}+I：反選。{0}+D 或 Esc：取消。Delete：刪除。\n- 只選取一個鋼筆形狀時，可拖曳其錨點和控制把手。"),
+    KO("도형이나 포인트를 클릭하면 선택되고, 끌면 옮겨지며, 도형의 흰 점을 끌면 크기가 바뀝니다.\n- Shift나 {0}+클릭으로 더하거나 빼고, 빈 곳을 끌면 상자로 선택합니다.\n- {0}+A: 모두. {0}+I: 반전. {0}+D나 Esc: 해제. Delete: 삭제.\n- 펜 도형 하나만 고르면 앵커와 핸들을 끌 수 있습니다."),
+    DE("Klick wählt eine Form oder einen Punkt, Ziehen verschiebt; weiße Punkte einer Form ändern die Größe.\n- Umschalt- oder {0}+Klick nimmt eine hinzu oder heraus; Ziehen auf freier Fläche wählt per Rahmen.\n- {0}+A: alle. {0}+I: umkehren. {0}+D oder Esc: keine. Entf: löschen.\n- Eine einzelne Zeichenstift-Form zeigt ihre Anker und Griffe zum Ziehen."),
+    FR("Un clic choisit une forme ou un point, un glissé le déplace, les points blancs d'une forme la redimensionnent.\n- Maj ou {0}+clic en ajoute ou en retire une ; glisser sur le vide sélectionne par cadre.\n- {0}+A : tout. {0}+I : inverser. {0}+D ou Échap : rien. Suppr : supprimer.\n- Une forme à la plume seule montre ses ancres et poignées à faire glisser."),
+    ES("Un clic elige una forma o un punto; arrastrar lo mueve y los puntos blancos de una forma cambian su tamaño.\n- Mayús o {0}+clic añade o quita una; arrastrar en un hueco selecciona con un recuadro.\n- {0}+A: todo. {0}+I: invertir. {0}+D o Esc: nada. Supr: borrar.\n- Una forma de pluma sola muestra sus anclas y tiradores para arrastrar."),
+    PT("Um clique escolhe uma forma ou um ponto; arrastar o move e os pontos brancos de uma forma mudam o tamanho.\n- Shift ou {0}+clique adiciona ou tira uma; arrastar no vazio seleciona com um retângulo.\n- {0}+A: tudo. {0}+I: inverter. {0}+D ou Esc: nada. Delete: apagar.\n- Uma forma da caneta sozinha mostra suas âncoras e alças para arrastar."),
+    IT("Un clic sceglie una forma o un punto; trascinare lo sposta e i punti bianchi di una forma la ridimensionano.\n- Maiusc o {0}+clic ne aggiunge o toglie una; trascinare nel vuoto seleziona con un riquadro.\n- {0}+A: tutto. {0}+I: inverti. {0}+D o Esc: niente. Canc: elimina.\n- Una forma a penna da sola mostra ancoraggi e maniglie da trascinare."),
+    NL("Een klik kiest een vorm of een punt; slepen verplaatst het en de witte stippen van een vorm schalen hem.\n- Shift of {0}+klik voegt toe of haalt weg; slepen op een lege plek selecteert met een kader.\n- {0}+A: alles. {0}+I: omkeren. {0}+D of Esc: niets. Delete: verwijderen.\n- Eén losse penvorm toont zijn ankers en grepen om te slepen."),
+    RU("Щелчок выбирает фигуру или точку, перетаскивание двигает, белые точки фигуры меняют её размер.\n- Shift или {0}+щелчок добавляет или убирает фигуру; протяжка по пустому месту выделяет рамкой.\n- {0}+A: все. {0}+I: обратить. {0}+D или Esc: снять. Delete: удалить.\n- У одной фигуры пером видны опорные точки и ручки для перетаскивания."),
+    TR("Tıklamak bir şekli ya da noktayı seçer, sürüklemek taşır, bir şeklin beyaz noktaları boyutlandırır.\n- Shift veya {0}+tık bir şekil ekler ya da çıkarır; boş yerde sürüklemek çerçeveyle seçer.\n- {0}+A: tümü. {0}+I: tersine çevir. {0}+D veya Esc: hiçbiri. Delete: sil.\n- Tek başına seçili bir kalem şekli, sürüklenecek çapalarını ve tutamaçlarını gösterir."));
 
 SS_MSG(stencil_brush_size,
     EN("Brush: {0}%"),   JA("ブラシ: {0}%"),  ZH_HANS("笔刷：{0}%"), ZH_HANT("筆刷：{0}%"),
@@ -6863,19 +6926,19 @@ SS_MSG(stencil_rows_draw_help,
        "olan satırlar çizileni izler."));
 
 SS_MSG(stencil_add_path_help,
-    EN("Click along an edge on the picture to drop anchors; the path snaps to the edge between them.\nClick the first anchor, press Enter or right-click to close it. Ctrl+Z takes the last anchor back; Esc cancels."),
-    JA("画像の輪郭に沿ってクリックすると点が置かれ、点と点の間はその輪郭に沿って結ばれます。\n最初の点をクリックするか、Enter または右クリックで閉じます。 Ctrl+Z で最後の点を取り消し、Esc で中止します。"),
-    ZH_HANS("沿着图上的边缘点击放下锚点，锚点之间的路径会贴合边缘。点击第一个锚点、按 Enter 或右键即可闭合。Ctrl+Z 撤回最后一个锚点，Esc 取消。"),
-    ZH_HANT("沿著圖上的邊緣點擊放下錨點，錨點之間的路徑會貼合邊緣。點擊第一個錨點、按 Enter 或右鍵即可閉合。Ctrl+Z 收回最後一個錨點，Esc 取消。"),
-    KO("가장자리를 클릭하면 앵커 사이 경로가 가장자리에 붙습니다. 첫 앵커 클릭, Enter 또는 오른쪽 클릭으로 닫습니다. Ctrl+Z는 앵커 취소, Esc는 전체 취소입니다."),
-    DE("Entlang einer Kante im Bild klicken, um Ankerpunkte zu setzen; der Pfad legt sich dazwischen an die Kante.\n- Den ersten Anker anklicken, Eingabe drücken oder rechts klicken schließt ihn.\n- Strg+Z nimmt den letzten Anker zurück, Esc bricht ab."),
-    FR("Cliquez le long d'un contour de l'image pour poser des ancres ; le chemin épouse le contour entre elles.\n- Cliquez la première ancre, appuyez sur Entrée ou faites un clic droit pour le fermer.\n- Ctrl+Z retire la dernière ancre, Échap annule."),
-    ES("Haga clic a lo largo de un borde de la imagen para poner anclas; el trazado se ajusta al borde entre ellas.\n- Haga clic en la primera ancla, pulse Intro o haga clic derecho para cerrarlo.\n- Ctrl+Z quita la última ancla; Esc cancela."),
-    PT("Clique ao longo de um contorno da imagem para pôr âncoras; o traçado cola-se ao contorno entre elas.\n- Clique na primeira âncora, prima Enter ou clique com o botão direito para fechar.\n- Ctrl+Z retira a última âncora; Esc cancela."),
-    IT("Clic lungo un bordo: il tracciato segue il bordo tra gli ancoraggi. Primo ancoraggio, Invio o clic destro: chiudi. Ctrl+Z: togli ancoraggio; Esc: annulla."),
-    NL("Klik langs een rand in het beeld om ankers te zetten; het pad volgt de rand ertussen.\n- Klik op het eerste anker, druk op Enter of klik rechts om het te sluiten.\n- Ctrl+Z neemt het laatste anker terug; Esc breekt af."),
-    RU("Щёлкайте вдоль края на снимке, чтобы ставить опорные точки; контур между ними прилипает к краю.\n- Щёлкните первую точку, нажмите Enter или правую кнопку, чтобы замкнуть.\n- Ctrl+Z убирает последнюю точку, Esc отменяет."),
-    TR("Kenar boyunca tıklayın; yol çapalar arasında kenara oturur. İlk çapa, Enter veya sağ tık: kapat. Ctrl+Z: son çapayı geri al. Esc: iptal."));
+    EN("Click along an edge on the picture to drop anchors; the path snaps to the edge between them.\nClick the first anchor, press Enter or right-click to close it. {0}+Z takes the last anchor back; Esc cancels."),
+    JA("画像の輪郭に沿ってクリックすると点が置かれ、点と点の間はその輪郭に沿って結ばれます。\n最初の点をクリックするか、Enter または右クリックで閉じます。 {0}+Z で最後の点を取り消し、Esc で中止します。"),
+    ZH_HANS("沿着图上的边缘点击放下锚点，锚点之间的路径会贴合边缘。点击第一个锚点、按 Enter 或右键即可闭合。{0}+Z 撤回最后一个锚点，Esc 取消。"),
+    ZH_HANT("沿著圖上的邊緣點擊放下錨點，錨點之間的路徑會貼合邊緣。點擊第一個錨點、按 Enter 或右鍵即可閉合。{0}+Z 收回最後一個錨點，Esc 取消。"),
+    KO("가장자리를 클릭하면 앵커 사이 경로가 가장자리에 붙습니다. 첫 앵커 클릭, Enter 또는 오른쪽 클릭으로 닫습니다. {0}+Z는 앵커 취소, Esc는 전체 취소입니다."),
+    DE("Entlang einer Kante im Bild klicken, um Ankerpunkte zu setzen; der Pfad legt sich dazwischen an die Kante.\n- Den ersten Anker anklicken, Eingabe drücken oder rechts klicken schließt ihn.\n- {0}+Z nimmt den letzten Anker zurück, Esc bricht ab."),
+    FR("Cliquez le long d'un contour de l'image pour poser des ancres ; le chemin épouse le contour entre elles.\n- Cliquez la première ancre, appuyez sur Entrée ou faites un clic droit pour le fermer.\n- {0}+Z retire la dernière ancre, Échap annule."),
+    ES("Haga clic a lo largo de un borde de la imagen para poner anclas; el trazado se ajusta al borde entre ellas.\n- Haga clic en la primera ancla, pulse Intro o haga clic derecho para cerrarlo.\n- {0}+Z quita la última ancla; Esc cancela."),
+    PT("Clique ao longo de um contorno da imagem para pôr âncoras; o traçado cola-se ao contorno entre elas.\n- Clique na primeira âncora, prima Enter ou clique com o botão direito para fechar.\n- {0}+Z retira a última âncora; Esc cancela."),
+    IT("Clic lungo un bordo: il tracciato segue il bordo tra gli ancoraggi. Primo ancoraggio, Invio o clic destro: chiudi. {0}+Z: togli ancoraggio; Esc: annulla."),
+    NL("Klik langs een rand in het beeld om ankers te zetten; het pad volgt de rand ertussen.\n- Klik op het eerste anker, druk op Enter of klik rechts om het te sluiten.\n- {0}+Z neemt het laatste anker terug; Esc breekt af."),
+    RU("Щёлкайте вдоль края на снимке, чтобы ставить опорные точки; контур между ними прилипает к краю.\n- Щёлкните первую точку, нажмите Enter или правую кнопку, чтобы замкнуть.\n- {0}+Z убирает последнюю точку, Esc отменяет."),
+    TR("Kenar boyunca tıklayın; yol çapalar arasında kenara oturur. İlk çapa, Enter veya sağ tık: kapat. {0}+Z: son çapayı geri al. Esc: iptal."));
 
 SS_MSG(stencil_path_anchors,
     EN("Path anchors: {0}"),
@@ -7004,34 +7067,34 @@ SS_MSG(stencil_tool_points,
     NL("Punten"),        RU("Точки"),         TR("Noktalar"));
 
 SS_MSG(stencil_tool_points_help,
-    EN("Click the picture to show the model an object: left click on it, right click on what is not it.\n- Drag a point to move it; the model reruns on release.\n- Shift or Ctrl+click selects more points. Delete removes the selected ones.\n- Ctrl+A: this frame's points. Ctrl+I: invert. Ctrl+D or Esc: none."),
-    JA("画像をクリックしてモデルに物体を示します。物体は左クリック、物体でないところは右クリックです。\n- 点をドラッグで移動し、離すとモデルが再実行されます。\n- Shift か Ctrl+クリックで点を追加選択、Delete で選んだ点を削除します。\n- Ctrl+A: このフレームの点すべて。Ctrl+I: 反転。Ctrl+D か Esc: 解除。"),
-    ZH_HANS("单击图片为模型指出物体：左键点物体，右键点不属于它的地方。\n- 拖动一个点即可移动它，松开后模型重新运行。\n- Shift 或 Ctrl+单击可多选点，Delete 删除选中的点。\n- Ctrl+A：本帧所有点。Ctrl+I：反选。Ctrl+D 或 Esc：取消。"),
-    ZH_HANT("點擊圖片為模型指出物體：左鍵點物體，右鍵點不屬於它的地方。\n- 拖曳一個點即可移動它，放開後模型重新執行。\n- Shift 或 Ctrl+點擊可多選點，Delete 刪除選取的點。\n- Ctrl+A：本影格所有點。Ctrl+I：反選。Ctrl+D 或 Esc：取消。"),
-    KO("사진을 클릭해 모델에 물체를 알려 줍니다. 물체는 왼쪽 클릭, 아닌 곳은 오른쪽 클릭입니다.\n- 점을 끌면 옮겨지고, 놓으면 모델이 다시 실행됩니다.\n- Shift나 Ctrl+클릭으로 점을 더 고르고, Delete로 고른 점을 지웁니다.\n- Ctrl+A: 이 프레임의 모든 점. Ctrl+I: 반전. Ctrl+D나 Esc: 해제."),
-    DE("Klicks ins Bild zeigen dem Modell ein Objekt: Linksklick darauf, Rechtsklick auf das, was nicht dazugehört.\n- Einen Punkt ziehen verschiebt ihn; beim Loslassen rechnet das Modell neu.\n- Umschalt- oder Strg+Klick wählt weitere Punkte. Entf löscht die gewählten.\n- Strg+A: alle Punkte dieses Bildes. Strg+I: umkehren. Strg+D oder Esc: keine."),
-    FR("Cliquez l'image pour désigner un objet au modèle : clic gauche dessus, clic droit sur ce qui n'en est pas.\n- Faites glisser un point pour le déplacer ; le modèle repart au relâchement.\n- Maj ou Ctrl+clic sélectionne d'autres points. Suppr retire les points choisis.\n- Ctrl+A : les points de cette image. Ctrl+I : inverser. Ctrl+D ou Échap : aucun."),
-    ES("Haga clic en la imagen para señalar un objeto: clic izquierdo sobre él, derecho sobre lo que no lo es.\n- Arrastre un punto para moverlo; el modelo vuelve a calcular al soltar.\n- Mayús o Ctrl+clic selecciona más puntos. Supr quita los seleccionados.\n- Ctrl+A: los puntos de este fotograma. Ctrl+I: invertir. Ctrl+D o Esc: ninguno."),
-    PT("Clique na imagem para apontar um objeto: clique esquerdo nele, direito no que não é ele.\n- Arraste um ponto para movê-lo; o modelo recalcula ao soltar.\n- Shift ou Ctrl+clique seleciona mais pontos. Delete remove os selecionados.\n- Ctrl+A: os pontos deste fotograma. Ctrl+I: inverter. Ctrl+D ou Esc: nenhum."),
-    IT("Clicchi sull'immagine per indicare un oggetto: clic sinistro sull'oggetto, destro su ciò che non lo è.\n- Trascini un punto per spostarlo; il modello ricalcola al rilascio.\n- Maiusc o Ctrl+clic seleziona altri punti. Canc toglie quelli selezionati.\n- Ctrl+A: i punti di questo fotogramma. Ctrl+I: inverti. Ctrl+D o Esc: nessuno."),
-    NL("Klik in het beeld om het model een object te tonen: linksklik erop, rechtsklik op wat er niet bij hoort.\n- Sleep een punt om het te verplaatsen; bij loslaten rekent het model opnieuw.\n- Shift of Ctrl+klik selecteert meer punten. Delete verwijdert de gekozen.\n- Ctrl+A: de punten van dit beeld. Ctrl+I: omkeren. Ctrl+D of Esc: geen."),
-    RU("Щелчок по изображению указывает модели объект: левой кнопкой — объект, правой — то, что им не является.\n- Перетащите точку, чтобы сдвинуть; при отпускании модель пересчитает.\n- Shift или Ctrl+щелчок выделяет ещё точки. Delete удаляет выделенные.\n- Ctrl+A: все точки этого кадра. Ctrl+I: обратить. Ctrl+D или Esc: снять."),
-    TR("Modele bir nesneyi göstermek için resme tıklayın: nesneye sol tık, ona ait olmayana sağ tık.\n- Bir noktayı taşımak için sürükleyin; bırakınca model yeniden çalışır.\n- Shift veya Ctrl+tık daha fazla nokta seçer. Delete seçilenleri siler.\n- Ctrl+A: bu karenin noktaları. Ctrl+I: tersine çevir. Ctrl+D veya Esc: hiçbiri."));
+    EN("Click the picture to show the model an object: left click on it, right click on what is not it.\n- Drag a point to move it; the model reruns on release.\n- Shift or {0}+click selects more points. Delete removes the selected ones.\n- {0}+A: this frame's points. {0}+I: invert. {0}+D or Esc: none."),
+    JA("画像をクリックしてモデルに物体を示します。物体は左クリック、物体でないところは右クリックです。\n- 点をドラッグで移動し、離すとモデルが再実行されます。\n- Shift か {0}+クリックで点を追加選択、Delete で選んだ点を削除します。\n- {0}+A: このフレームの点すべて。{0}+I: 反転。{0}+D か Esc: 解除。"),
+    ZH_HANS("单击图片为模型指出物体：左键点物体，右键点不属于它的地方。\n- 拖动一个点即可移动它，松开后模型重新运行。\n- Shift 或 {0}+单击可多选点，Delete 删除选中的点。\n- {0}+A：本帧所有点。{0}+I：反选。{0}+D 或 Esc：取消。"),
+    ZH_HANT("點擊圖片為模型指出物體：左鍵點物體，右鍵點不屬於它的地方。\n- 拖曳一個點即可移動它，放開後模型重新執行。\n- Shift 或 {0}+點擊可多選點，Delete 刪除選取的點。\n- {0}+A：本影格所有點。{0}+I：反選。{0}+D 或 Esc：取消。"),
+    KO("사진을 클릭해 모델에 물체를 알려 줍니다. 물체는 왼쪽 클릭, 아닌 곳은 오른쪽 클릭입니다.\n- 점을 끌면 옮겨지고, 놓으면 모델이 다시 실행됩니다.\n- Shift나 {0}+클릭으로 점을 더 고르고, Delete로 고른 점을 지웁니다.\n- {0}+A: 이 프레임의 모든 점. {0}+I: 반전. {0}+D나 Esc: 해제."),
+    DE("Klicks ins Bild zeigen dem Modell ein Objekt: Linksklick darauf, Rechtsklick auf das, was nicht dazugehört.\n- Einen Punkt ziehen verschiebt ihn; beim Loslassen rechnet das Modell neu.\n- Umschalt- oder {0}+Klick wählt weitere Punkte. Entf löscht die gewählten.\n- {0}+A: alle Punkte dieses Bildes. {0}+I: umkehren. {0}+D oder Esc: keine."),
+    FR("Cliquez l'image pour désigner un objet au modèle : clic gauche dessus, clic droit sur ce qui n'en est pas.\n- Faites glisser un point pour le déplacer ; le modèle repart au relâchement.\n- Maj ou {0}+clic sélectionne d'autres points. Suppr retire les points choisis.\n- {0}+A : les points de cette image. {0}+I : inverser. {0}+D ou Échap : aucun."),
+    ES("Haga clic en la imagen para señalar un objeto: clic izquierdo sobre él, derecho sobre lo que no lo es.\n- Arrastre un punto para moverlo; el modelo vuelve a calcular al soltar.\n- Mayús o {0}+clic selecciona más puntos. Supr quita los seleccionados.\n- {0}+A: los puntos de este fotograma. {0}+I: invertir. {0}+D o Esc: ninguno."),
+    PT("Clique na imagem para apontar um objeto: clique esquerdo nele, direito no que não é ele.\n- Arraste um ponto para movê-lo; o modelo recalcula ao soltar.\n- Shift ou {0}+clique seleciona mais pontos. Delete remove os selecionados.\n- {0}+A: os pontos deste fotograma. {0}+I: inverter. {0}+D ou Esc: nenhum."),
+    IT("Clicchi sull'immagine per indicare un oggetto: clic sinistro sull'oggetto, destro su ciò che non lo è.\n- Trascini un punto per spostarlo; il modello ricalcola al rilascio.\n- Maiusc o {0}+clic seleziona altri punti. Canc toglie quelli selezionati.\n- {0}+A: i punti di questo fotogramma. {0}+I: inverti. {0}+D o Esc: nessuno."),
+    NL("Klik in het beeld om het model een object te tonen: linksklik erop, rechtsklik op wat er niet bij hoort.\n- Sleep een punt om het te verplaatsen; bij loslaten rekent het model opnieuw.\n- Shift of {0}+klik selecteert meer punten. Delete verwijdert de gekozen.\n- {0}+A: de punten van dit beeld. {0}+I: omkeren. {0}+D of Esc: geen."),
+    RU("Щелчок по изображению указывает модели объект: левой кнопкой — объект, правой — то, что им не является.\n- Перетащите точку, чтобы сдвинуть; при отпускании модель пересчитает.\n- Shift или {0}+щелчок выделяет ещё точки. Delete удаляет выделенные.\n- {0}+A: все точки этого кадра. {0}+I: обратить. {0}+D или Esc: снять."),
+    TR("Modele bir nesneyi göstermek için resme tıklayın: nesneye sol tık, ona ait olmayana sağ tık.\n- Bir noktayı taşımak için sürükleyin; bırakınca model yeniden çalışır.\n- Shift veya {0}+tık daha fazla nokta seçer. Delete seçilenleri siler.\n- {0}+A: bu karenin noktaları. {0}+I: tersine çevir. {0}+D veya Esc: hiçbiri."));
 
 SS_MSG(stencil_tool_pen_help,
-    EN("Click for a corner or drag for a curve.\n- Shift snaps to 45°. Alt moves one handle. Space moves the anchor. Ctrl+drag moves an existing point.\n- Close with the first anchor, Enter or right-click. Backspace or Ctrl+Z undoes an anchor. Esc cancels.\n- On a selected shape, click the outline to add an anchor or click an anchor to delete it.\n- Alt+click makes an anchor a corner. Alt+drag pulls out new handles."),
-    JA("ベクター編集ソフトと同じく、クリックで角、ドラッグで曲線の点を置きます。 Shift で 45 度刻み、ドラッグ中の Alt で片方のハンドルだけ、ドラッグ中の Space で点そのものを動かし、Ctrl+ドラッグで置いた点を動かせます。\n- 最初の点をクリックするか Enter か右クリックで閉じます。 Backspace か Ctrl+Z で点を戻し、Esc で中止します。\n- ペン図形を選んでいるときは、輪郭のクリックで点を追加、点のクリックで削除、点の Alt+クリックで角に、Alt+ドラッグで新しいハンドルを引き出します。"),
-    ZH_HANS("与矢量绘图软件一样：点击放下角点，拖动放下曲线点。 Shift 以 45 度为步长；拖动时按 Alt 只移动一侧手柄；拖动时按 Space 移动锚点本身； Ctrl+拖动移动已放下的点。\n- 点击第一个锚点、按 Enter 或右键闭合； Backspace 或 Ctrl+Z 撤回一个锚点，Esc 取消。\n- 选中钢笔形状时，点击轮廓添加锚点，点击锚点将其删除，Alt+点击锚点将其变为角点，Alt+拖动则拉出新手柄。"),
-    ZH_HANT("與向量繪圖軟體一樣：點擊放下角點，拖曳放下曲線點。 Shift 以 45 度為步長；拖曳時按 Alt 只移動一側控制把手；拖曳時按 Space 移動錨點本身； Ctrl+拖曳移動已放下的點。\n- 點擊第一個錨點、按 Enter 或右鍵閉合； Backspace 或 Ctrl+Z 收回一個錨點，Esc 取消。\n- 選取鋼筆形狀時，點擊輪廓新增錨點，點擊錨點將其刪除，Alt+點擊錨點將其變為角點，Alt+拖曳則拉出新的控制把手。"),
-    KO("벡터 편집기처럼 클릭하면 모서리, 드래그하면 곡선 앵커를 놓습니다. Shift는 45도 단위로 맞추고, 드래그 중 Alt는 핸들 한쪽만, 드래그 중 Space는 앵커 자체를 옮기며, Ctrl+드래그는 이미 놓은 점을 옮깁니다. 첫 앵커 클릭, Enter 또는 오른쪽 클릭으로 닫고, Backspace나 Ctrl+Z는 앵커를 되돌리며 Esc는 취소합니다.\n펜 도형을 고른 상태에서는 윤곽을 클릭해 앵커를 더하고, 앵커를 클릭해 지우고, 앵커를 Alt+클릭해 모서리로 만들거나 Alt+드래그해 새 핸들을 뽑습니다."),
-    DE("Klick setzt eine Ecke, Ziehen eine Kurve, wie in einem Vektorprogramm. Umschalt rastet in 45-Grad-Schritten ein;\n- Alt beim Ziehen bewegt nur einen Griff, Leertaste beim Ziehen den Anker selbst;\n- Strg+Ziehen verschiebt einen schon gesetzten Punkt. Erster Anker, Eingabe oder Rechtsklick schließt den Pfad;\n- Rücktaste oder Strg+Z nimmt einen Anker zurück, Esc bricht ab. Ist eine Zeichenstift-Form gewählt, fügt ein Klick auf ihre Kontur einen Anker hinzu, ein Klick auf einen Anker löscht ihn, Alt+Klick macht ihn zur Ecke und Alt+Ziehen zieht neue Griffe heraus."),
-    FR("Un clic pose un angle, un glissé une courbe, comme dans un logiciel vectoriel. Maj force des pas de 45 degrés ; Alt pendant le glissé déplace une seule poignée, Espace l'ancre elle-même ; Ctrl+glisser déplace un point déjà posé.\n- La première ancre, Entrée ou un clic droit ferme le tracé ; Retour arrière ou Ctrl+Z retire une ancre, Échap annule.\n- Une forme à la plume choisie, un clic sur son contour ajoute une ancre, un clic sur une ancre la supprime, Alt+clic en fait un angle et Alt+glisser en tire de nouvelles poignées."),
-    ES("Un clic pone una esquina y un arrastre una curva, como en un editor vectorial. Mayús fija pasos de 45 grados;\n- Alt al arrastrar mueve un solo tirador y Espacio el ancla; Ctrl+arrastrar mueve un punto ya puesto.\n- La primera ancla, Intro o clic derecho cierra el trazado; Retroceso o Ctrl+Z quita un ancla, Esc cancela.\n- Con una forma de pluma elegida, un clic en su contorno añade un ancla, un clic en un ancla la borra, Alt+clic la vuelve esquina y Alt+arrastrar saca tiradores nuevos."),
-    PT("Um clique põe um canto e um arraste uma curva, como num editor vetorial. Shift fixa passos de 45 graus;\n- Alt ao arrastar move uma só alça e Espaço a própria âncora; Ctrl+arrastar move um ponto já posto.\n- A primeira âncora, Enter ou clique direito fecha o traçado; Backspace ou Ctrl+Z tira uma âncora, Esc cancela.\n- Com uma forma da caneta escolhida, um clique no contorno acrescenta uma âncora, um clique numa âncora a apaga, Alt+clique a torna canto e Alt+arrastar puxa alças novas."),
-    IT("Un clic mette un angolo, un trascinamento una curva, come in un editor vettoriale. Maiusc blocca a passi di 45 gradi;\n- Alt durante il trascinamento muove una sola maniglia, Spazio l'ancoraggio stesso;\n- Ctrl+trascina sposta un punto già messo. Il primo ancoraggio, Invio o il clic destro chiude il tracciato;\n- Backspace o Ctrl+Z toglie un ancoraggio, Esc annulla. Con una forma a penna scelta, un clic sul contorno aggiunge un ancoraggio, un clic su un ancoraggio lo elimina, Alt+clic lo rende un angolo e Alt+trascina estrae nuove maniglie."),
-    NL("Klik zet een hoek, slepen een kromme, zoals in een vectorprogramma. Shift houdt stappen van 45 graden aan;\n- Alt tijdens het slepen beweegt één greep, Spatie het anker zelf; Ctrl+slepen verplaatst een al gezet punt.\n- Het eerste anker, Enter of rechtsklik sluit het pad; Backspace of Ctrl+Z neemt een anker terug, Esc breekt af.\n- Met een penvorm gekozen voegt een klik op de omtrek een anker toe, verwijdert een klik op een anker het, maakt Alt+klik er een hoek van en trekt Alt+slepen nieuwe grepen uit."),
-    RU("Щелчок ставит угол, перетаскивание — кривую, как в векторном редакторе. Shift держит шаг 45 градусов;\n- Alt при перетаскивании двигает одну ручку, пробел — саму точку; Ctrl+перетаскивание двигает уже поставленную точку.\n- Первая точка, Enter или правая кнопка замыкают контур; Backspace или Ctrl+Z убирает точку, Esc отменяет.\n- Когда выбрана фигура пером, щелчок по контуру добавляет точку, щелчок по точке удаляет её, Alt+щелчок делает её угловой, а Alt+перетаскивание вытягивает новые ручки."),
-    TR("Bir vektör düzenleyicideki gibi tıklama bir köşe, sürükleme bir eğri bırakır. Shift 45 derecelik adımlar tutar;\n- sürüklerken Alt tek bir tutamacı, Boşluk çapanın kendisini taşır; Ctrl+sürükleme önceden konmuş bir noktayı taşır.\n- İlk çapa, Enter veya sağ tık yolu kapatır; Backspace veya Ctrl+Z bir çapayı geri alır, Esc iptal eder.\n- Bir kalem şekli seçiliyken dış hattına tıklamak çapa ekler, bir çapaya tıklamak onu siler, Alt+tıklama onu köşe yapar, Alt+sürükleme yeni tutamaçlar çeker."));
+    EN("Click for a corner or drag for a curve.\n- Shift snaps to 45°. Alt moves one handle. Space moves the anchor. {0}+drag moves an existing point.\n- Close with the first anchor, Enter or right-click. Backspace or {0}+Z undoes an anchor. Esc cancels.\n- On a selected shape, click the outline to add an anchor or click an anchor to delete it.\n- Alt+click makes an anchor a corner. Alt+drag pulls out new handles."),
+    JA("ベクター編集ソフトと同じく、クリックで角、ドラッグで曲線の点を置きます。 Shift で 45 度刻み、ドラッグ中の Alt で片方のハンドルだけ、ドラッグ中の Space で点そのものを動かし、{0}+ドラッグで置いた点を動かせます。\n- 最初の点をクリックするか Enter か右クリックで閉じます。 Backspace か {0}+Z で点を戻し、Esc で中止します。\n- ペン図形を選んでいるときは、輪郭のクリックで点を追加、点のクリックで削除、点の Alt+クリックで角に、Alt+ドラッグで新しいハンドルを引き出します。"),
+    ZH_HANS("与矢量绘图软件一样：点击放下角点，拖动放下曲线点。 Shift 以 45 度为步长；拖动时按 Alt 只移动一侧手柄；拖动时按 Space 移动锚点本身； {0}+拖动移动已放下的点。\n- 点击第一个锚点、按 Enter 或右键闭合； Backspace 或 {0}+Z 撤回一个锚点，Esc 取消。\n- 选中钢笔形状时，点击轮廓添加锚点，点击锚点将其删除，Alt+点击锚点将其变为角点，Alt+拖动则拉出新手柄。"),
+    ZH_HANT("與向量繪圖軟體一樣：點擊放下角點，拖曳放下曲線點。 Shift 以 45 度為步長；拖曳時按 Alt 只移動一側控制把手；拖曳時按 Space 移動錨點本身； {0}+拖曳移動已放下的點。\n- 點擊第一個錨點、按 Enter 或右鍵閉合； Backspace 或 {0}+Z 收回一個錨點，Esc 取消。\n- 選取鋼筆形狀時，點擊輪廓新增錨點，點擊錨點將其刪除，Alt+點擊錨點將其變為角點，Alt+拖曳則拉出新的控制把手。"),
+    KO("벡터 편집기처럼 클릭하면 모서리, 드래그하면 곡선 앵커를 놓습니다. Shift는 45도 단위로 맞추고, 드래그 중 Alt는 핸들 한쪽만, 드래그 중 Space는 앵커 자체를 옮기며, {0}+드래그는 이미 놓은 점을 옮깁니다. 첫 앵커 클릭, Enter 또는 오른쪽 클릭으로 닫고, Backspace나 {0}+Z는 앵커를 되돌리며 Esc는 취소합니다.\n펜 도형을 고른 상태에서는 윤곽을 클릭해 앵커를 더하고, 앵커를 클릭해 지우고, 앵커를 Alt+클릭해 모서리로 만들거나 Alt+드래그해 새 핸들을 뽑습니다."),
+    DE("Klick setzt eine Ecke, Ziehen eine Kurve, wie in einem Vektorprogramm. Umschalt rastet in 45-Grad-Schritten ein;\n- Alt beim Ziehen bewegt nur einen Griff, Leertaste beim Ziehen den Anker selbst;\n- {0}+Ziehen verschiebt einen schon gesetzten Punkt. Erster Anker, Eingabe oder Rechtsklick schließt den Pfad;\n- Rücktaste oder {0}+Z nimmt einen Anker zurück, Esc bricht ab. Ist eine Zeichenstift-Form gewählt, fügt ein Klick auf ihre Kontur einen Anker hinzu, ein Klick auf einen Anker löscht ihn, Alt+Klick macht ihn zur Ecke und Alt+Ziehen zieht neue Griffe heraus."),
+    FR("Un clic pose un angle, un glissé une courbe, comme dans un logiciel vectoriel. Maj force des pas de 45 degrés ; Alt pendant le glissé déplace une seule poignée, Espace l'ancre elle-même ; {0}+glisser déplace un point déjà posé.\n- La première ancre, Entrée ou un clic droit ferme le tracé ; Retour arrière ou {0}+Z retire une ancre, Échap annule.\n- Une forme à la plume choisie, un clic sur son contour ajoute une ancre, un clic sur une ancre la supprime, Alt+clic en fait un angle et Alt+glisser en tire de nouvelles poignées."),
+    ES("Un clic pone una esquina y un arrastre una curva, como en un editor vectorial. Mayús fija pasos de 45 grados;\n- Alt al arrastrar mueve un solo tirador y Espacio el ancla; {0}+arrastrar mueve un punto ya puesto.\n- La primera ancla, Intro o clic derecho cierra el trazado; Retroceso o {0}+Z quita un ancla, Esc cancela.\n- Con una forma de pluma elegida, un clic en su contorno añade un ancla, un clic en un ancla la borra, Alt+clic la vuelve esquina y Alt+arrastrar saca tiradores nuevos."),
+    PT("Um clique põe um canto e um arraste uma curva, como num editor vetorial. Shift fixa passos de 45 graus;\n- Alt ao arrastar move uma só alça e Espaço a própria âncora; {0}+arrastar move um ponto já posto.\n- A primeira âncora, Enter ou clique direito fecha o traçado; Backspace ou {0}+Z tira uma âncora, Esc cancela.\n- Com uma forma da caneta escolhida, um clique no contorno acrescenta uma âncora, um clique numa âncora a apaga, Alt+clique a torna canto e Alt+arrastar puxa alças novas."),
+    IT("Un clic mette un angolo, un trascinamento una curva, come in un editor vettoriale. Maiusc blocca a passi di 45 gradi;\n- Alt durante il trascinamento muove una sola maniglia, Spazio l'ancoraggio stesso;\n- {0}+trascina sposta un punto già messo. Il primo ancoraggio, Invio o il clic destro chiude il tracciato;\n- Backspace o {0}+Z toglie un ancoraggio, Esc annulla. Con una forma a penna scelta, un clic sul contorno aggiunge un ancoraggio, un clic su un ancoraggio lo elimina, Alt+clic lo rende un angolo e Alt+trascina estrae nuove maniglie."),
+    NL("Klik zet een hoek, slepen een kromme, zoals in een vectorprogramma. Shift houdt stappen van 45 graden aan;\n- Alt tijdens het slepen beweegt één greep, Spatie het anker zelf; {0}+slepen verplaatst een al gezet punt.\n- Het eerste anker, Enter of rechtsklik sluit het pad; Backspace of {0}+Z neemt een anker terug, Esc breekt af.\n- Met een penvorm gekozen voegt een klik op de omtrek een anker toe, verwijdert een klik op een anker het, maakt Alt+klik er een hoek van en trekt Alt+slepen nieuwe grepen uit."),
+    RU("Щелчок ставит угол, перетаскивание — кривую, как в векторном редакторе. Shift держит шаг 45 градусов;\n- Alt при перетаскивании двигает одну ручку, пробел — саму точку; {0}+перетаскивание двигает уже поставленную точку.\n- Первая точка, Enter или правая кнопка замыкают контур; Backspace или {0}+Z убирает точку, Esc отменяет.\n- Когда выбрана фигура пером, щелчок по контуру добавляет точку, щелчок по точке удаляет её, Alt+щелчок делает её угловой, а Alt+перетаскивание вытягивает новые ручки."),
+    TR("Bir vektör düzenleyicideki gibi tıklama bir köşe, sürükleme bir eğri bırakır. Shift 45 derecelik adımlar tutar;\n- sürüklerken Alt tek bir tutamacı, Boşluk çapanın kendisini taşır; {0}+sürükleme önceden konmuş bir noktayı taşır.\n- İlk çapa, Enter veya sağ tık yolu kapatır; Backspace veya {0}+Z bir çapayı geri alır, Esc iptal eder.\n- Bir kalem şekli seçiliyken dış hattına tıklamak çapa ekler, bir çapaya tıklamak onu siler, Alt+tıklama onu köşe yapar, Alt+sürükleme yeni tutamaçlar çeker."));
 
 SS_MSG(stencil_per_camera,
     EN("Separate areas for each camera"),
@@ -8104,6 +8167,66 @@ SS_MSG(lens_col_centre_help,
     NL("Hoofdpunt min het beeldmidden, \"dx,dy\" in pixels. 0 is het midden; ^ neemt de rij erboven over. De laatste ronde verfijnt het, tenzij Exact aan staat."),
     RU("Главная точка минус центр кадра, \"dx,dy\" в пикселях. 0 — центр; ^ берёт строку выше. Последний проход уточняет её, если не отмечено «Точно»."),
     TR("Asal nokta eksi karenin merkezi, piksel olarak \"dx,dy\". 0 merkezdir; ^ üstteki satırı alır. Tam işaretli değilse son çözüm onu iyileştirir."));
+
+SS_MSG(lens_col_factory,
+    EN("Factory"),
+    JA("工場値"),
+    ZH_HANS("出厂"),
+    ZH_HANT("出廠"),
+    KO("공장값"),
+    DE("Werk"),
+    FR("Usine"),
+    ES("Fábrica"),
+    PT("Fábrica"),
+    IT("Fabbrica"),
+    NL("Fabriek"),
+    RU("Заводская"),
+    TR("Fabrika"));
+
+SS_MSG(lens_col_factory_help,
+    EN("Start from the lens calibration stored in the file, as with some 360 cameras and ROS bags. Off: camera tracking and reconstruction find the lens themselves."),
+    JA("ファイルに記録されたレンズのキャリブレーション（一部の 360 度カメラや ROS バッグにあります）から始めます。オフにすると、カメラ追跡と再構成がレンズを自分で求めます。"),
+    ZH_HANS("从文件记录的镜头标定（部分 360 相机和 ROS 包带有）开始。关闭后，相机跟踪和重建会自行求出镜头。"),
+    ZH_HANT("從檔案記錄的鏡頭校正（部分 360 相機和 ROS 包帶有）開始。關閉後，相機追蹤和重建會自行求出鏡頭。"),
+    KO("파일에 기록된 렌즈 보정(일부 360 카메라와 ROS 백에 있음)에서 시작합니다. 끄면 카메라 추적과 재구성이 렌즈를 직접 찾습니다."),
+    DE("Mit der Objektivkalibrierung aus der Datei beginnen (manche 360-Grad-Kameras und ROS-Bags). Aus: Tracking und Rekonstruktion bestimmen das Objektiv selbst."),
+    FR("Partir de l'étalonnage d'objectif du fichier (certaines caméras 360 et bags ROS). Désactivé : le suivi et la reconstruction trouvent l'objectif eux-mêmes."),
+    ES("Partir de la calibración del objetivo que indica el archivo, como en algunas cámaras 360 y bags ROS. Desactivado: seguimiento y reconstrucción hallan el objetivo solos."),
+    PT("Partir da calibração de lente indicada pelo arquivo, como em algumas câmeras 360 e bags ROS. Desligado: o rastreamento de câmera e a reconstrução encontram a lente sozinhos."),
+    IT("Partire dalla calibrazione dell'obiettivo indicata dal file, come in alcune fotocamere 360 e bag ROS. Disattivato: tracciamento e ricostruzione trovano l'obiettivo da soli."),
+    NL("Beginnen bij de lenskalibratie die het bestand opgeeft, zoals bij sommige 360-gradencamera's en ROS-bags. Uit: cameravolgen en reconstructie bepalen de lens zelf."),
+    RU("Начинать с калибровки объектива, указанной в файле, как у некоторых 360-камер и ROS-бэгов. Выкл.: трекинг камеры и реконструкция находят объектив сами."),
+    TR("Dosyanın belirttiği mercek kalibrasyonundan başlar, bazı 360 kameralarda ve ROS bag'lerinde olduğu gibi. Kapalı: kamera takibi ve yeniden yapılandırma merceği kendisi bulur."));
+
+SS_MSG(lens_auto_factory_off,
+    EN("The file's factory calibration is switched off for this lens."),
+    JA("このレンズではファイルの工場キャリブレーションがオフです。"),
+    ZH_HANS("此镜头已关闭文件的出厂标定。"),
+    ZH_HANT("此鏡頭已關閉檔案的出廠校正。"),
+    KO("이 렌즈는 파일의 공장 보정이 꺼져 있습니다."),
+    DE("Die Werkskalibrierung der Datei ist für dieses Objektiv aus."),
+    FR("L'étalonnage d'usine du fichier est désactivé pour cet objectif."),
+    ES("La calibración de fábrica del archivo está desactivada para este objetivo."),
+    PT("A calibração de fábrica do arquivo está desligada para esta lente."),
+    IT("La calibrazione di fabbrica del file è disattivata per questo obiettivo."),
+    NL("De fabriekskalibratie van het bestand staat uit voor deze lens."),
+    RU("Заводская калибровка файла для этого объектива отключена."),
+    TR("Dosyanın fabrika kalibrasyonu bu mercek için kapalı."));
+
+SS_MSG(focal_exact_needs_focal,
+    EN("Type a focal length first: at 0 the reconstruction estimates it, and Exact has nothing to hold."),
+    JA("先に焦点距離を入力してください。0 のままでは復元が推定するので、「厳密」で固定する値がありません。"),
+    ZH_HANS("请先填写焦距：为 0 时由重建估计，“精确”没有可固定的值。"),
+    ZH_HANT("請先填寫焦距：為 0 時由重建估計，「精確」沒有可固定的值。"),
+    KO("먼저 초점 거리를 입력하세요. 0이면 복원이 추정하므로 \"정확\"으로 고정할 값이 없습니다."),
+    DE("Zuerst eine Brennweite eingeben: Bei 0 schätzt die Rekonstruktion sie, und „Exakt“ hat nichts festzuhalten."),
+    FR("Saisissez d'abord une focale : à 0, la reconstruction l'estime et Exact n'a rien à figer."),
+    ES("Escriba antes una focal: con 0 la reconstrucción la estima y Exacto no tiene nada que fijar."),
+    PT("Digite antes uma focal: com 0 a reconstrução a estima e Exato não tem o que fixar."),
+    IT("Inserisci prima una focale: con 0 la ricostruzione la stima ed Esatto non ha nulla da bloccare."),
+    NL("Geef eerst een brandpuntsafstand: bij 0 schat de reconstructie die, en Exact heeft niets vast te houden."),
+    RU("Сначала введите фокусное расстояние: при 0 его оценивает реконструкция, и «Точно» нечего фиксировать."),
+    TR("Önce bir odak uzaklığı girin: 0 iken yeniden oluşturma onu tahmin eder ve Tam'ın sabitleyeceği bir şey yoktur."));
 
 SS_MSG(lens_auto_factory,
     EN("From the file's factory calibration, fitted to this lens model (worst {0} px). Type to replace it; clear the box to bring it back."),
@@ -9321,19 +9444,19 @@ SS_MSG(photo_import_inplace,
     TR("Oldukları yerde bırak"));
 
 SS_MSG(photo_import_inplace_help,
-    EN("Uses the photo folder without copying. Reopening requires setting image_dir manually. Only works with one photo folder; multiple inputs are copied."),
-    JA("写真フォルダをコピーせず使います。再度開くにはimage_dirを手動設定してください。写真フォルダ1つのみ対応し、複数の入力はコピーされます。"),
-    ZH_HANS("直接使用照片文件夹，不复制。重新打开时需手动设置 image_dir。仅支持单个照片文件夹；多个输入仍会复制。"),
-    ZH_HANT("直接使用照片資料夾，不複製。重新開啟時需手動設定 image_dir。僅支援單個照片資料夾；多個輸入仍會複製。"),
-    KO("사진 폴더를 복사 없이 사용합니다. 다시 열 때 image_dir를 수동 설정해야 합니다. 사진 폴더 하나만 지원하며 여러 입력은 복사됩니다."),
-    DE("Nutzt den Fotoordner ohne Kopie. Zum Wiederöffnen image_dir manuell setzen. Nur für einen Fotoordner; mehrere Eingaben werden kopiert."),
-    FR("Utilise le dossier photo sans copie. Pour rouvrir, définir image_dir manuellement. Un seul dossier photo ; plusieurs entrées sont copiées."),
-    ES("Usa la carpeta de fotos sin copiar. Para reabrir, configura image_dir a mano. Solo admite una carpeta; con varias entradas se copian los archivos."),
-    PT("Usa a pasta de fotos sem copiar. Para reabrir, defina image_dir manualmente. Só admite uma pasta; várias entradas são copiadas."),
-    IT("Usa la cartella foto senza copiarla. Per riaprire, impostare image_dir a mano. Solo una cartella foto; più input vengono copiati."),
-    NL("Gebruikt de fotomap zonder kopie. Stel image_dir handmatig in om te heropenen. Alleen voor één fotomap; meerdere invoeren worden gekopieerd."),
-    RU("Использует папку фото без копирования. Для открытия снова задайте image_dir вручную. Только одна папка; несколько входов копируются."),
-    TR("Fotoğraf klasörünü kopyalamadan kullanır. Yeniden açmak için image_dir elle ayarlanır. Tek klasör desteklenir; birden fazla girdi kopyalanır."));
+    EN("Uses the photo folder without copying. Only works with one photo folder; multiple inputs are copied."),
+    JA("写真フォルダをコピーせず使います。写真フォルダ1つのみ対応し、複数の入力はコピーされます。"),
+    ZH_HANS("直接使用照片文件夹，不复制。仅支持单个照片文件夹；多个输入仍会复制。"),
+    ZH_HANT("直接使用照片資料夾，不複製。僅支援單個照片資料夾；多個輸入仍會複製。"),
+    KO("사진 폴더를 복사 없이 사용합니다. 사진 폴더 하나만 지원하며 여러 입력은 복사됩니다."),
+    DE("Nutzt den Fotoordner ohne Kopie. Nur für einen Fotoordner; mehrere Eingaben werden kopiert."),
+    FR("Utilise le dossier photo sans copie. Un seul dossier photo ; plusieurs entrées sont copiées."),
+    ES("Usa la carpeta de fotos sin copiar. Solo admite una carpeta; con varias entradas se copian los archivos."),
+    PT("Usa a pasta de fotos sem copiar. Só admite uma pasta; várias entradas são copiadas."),
+    IT("Usa la cartella foto senza copiarla. Solo una cartella foto; più input vengono copiati."),
+    NL("Gebruikt de fotomap zonder kopie. Alleen voor één fotomap; meerdere invoeren worden gekopieerd."),
+    RU("Использует папку фото без копирования. Только одна папка; несколько входов копируются."),
+    TR("Fotoğraf klasörünü kopyalamadan kullanır. Tek klasör desteklenir; birden fazla girdi kopyalanır."));
 
 SS_MSG(drop_intermediate_title,
     EN("Delete the intermediate files after each run?"),
@@ -11011,6 +11134,36 @@ SS_MSG(recon_reuse_locked,
     RU("Реконструкция использует другие настройки и не изменится. Включите «Реконструировать заново» возле выходной папки для пересоздания."),
     TR("Mevcut model farklı ayarlar kullanır ve değişmez. Yeniden yapmak için çıktı klasörü yanındaki “Yeniden oluştur” seçeneğini açın."));
 
+SS_MSG(extract_again,
+    EN("Extract frames again"),
+    JA("フレームを抽出し直す"),
+    ZH_HANS("重新抽取帧"),
+    ZH_HANT("重新擷取影格"),
+    KO("프레임 다시 추출"),
+    DE("Bilder neu extrahieren"),
+    FR("Extraire à nouveau les images"),
+    ES("Extraer de nuevo los fotogramas"),
+    PT("Extrair os quadros de novo"),
+    IT("Estrai di nuovo i fotogrammi"),
+    NL("Beelden opnieuw uitpakken"),
+    RU("Извлечь кадры заново"),
+    TR("Kareleri yeniden çıkar"));
+
+SS_MSG(extract_again_help,
+    EN("Extracts the frames again and runs the camera track (SLAM) again; the masks and the reconstruction follow. Off: frames made with the same settings are kept."),
+    JA("フレームを抽出し直し、カメラ追跡（SLAM）もやり直します。マスクと再構成も続けて作り直します。オフでは、同じ設定で作ったフレームを残します。"),
+    ZH_HANS("重新抽取帧并重新运行相机跟踪（SLAM），遮罩和重建随之重做。关闭时，保留以相同设置生成的帧。"),
+    ZH_HANT("重新擷取影格並重新執行相機追蹤（SLAM），遮罩與重建隨之重做。關閉時，保留以相同設定產生的影格。"),
+    KO("프레임을 다시 추출하고 카메라 추적(SLAM)도 다시 실행합니다. 마스크와 재구성도 이어서 다시 만듭니다. 끄면 같은 설정으로 만든 프레임을 유지합니다."),
+    DE("Extrahiert die Bilder neu und verfolgt die Kamera (SLAM) erneut; Masken und Rekonstruktion folgen. Aus: Bilder mit denselben Einstellungen bleiben."),
+    FR("Extrait de nouveau les images et refait le suivi de caméra (SLAM) ; masques et reconstruction suivent. Désactivé : les images aux mêmes réglages sont gardées."),
+    ES("Vuelve a extraer los fotogramas y a seguir la cámara (SLAM); máscaras y reconstrucción se rehacen. Desactivado: se conservan los de iguales ajustes."),
+    PT("Extrai de novo os quadros e refaz o rastreamento da câmera (SLAM); máscaras e reconstrução são refeitas. Desligado: os de iguais definições ficam."),
+    IT("Estrae di nuovo i fotogrammi e rifà il tracciamento della fotocamera (SLAM); maschere e ricostruzione seguono. Spento: restano quelli con le stesse impostazioni."),
+    NL("Pakt de beelden opnieuw uit en volgt de camera opnieuw (SLAM); maskers en reconstructie volgen. Uit: beelden met dezelfde instellingen blijven."),
+    RU("Заново извлекает кадры и повторяет трекинг камеры (SLAM); маски и реконструкция пересоздаются следом. Выкл.: кадры с теми же настройками сохраняются."),
+    TR("Kareleri yeniden çıkarır ve kamera takibini (SLAM) yeniden çalıştırır; maskeler ve yeniden yapılandırma ardından gelir. Kapalı: aynı ayarlı kareler korunur."));
+
 SS_MSG(reconstruct_again,
     EN("Reconstruct again"),
     JA("再構成をやり直す"), ZH_HANS("重新重建"),  ZH_HANT("重新重建"),
@@ -11829,6 +11982,44 @@ SS_MSG(geom_model_moge_s_blurb,
     TR("141 MB, görüntü başına yaklaşık 0,3 s. Üçünün en hızlısı; normalleri "
        "gözle görülür biçimde daha kabadır."));
 
+SS_MSG(geom_model_spirula_b,
+    EN("Spirula base"),
+    JA("Spirula ベース"), ZH_HANS("Spirula 中"), ZH_HANT("Spirula 中"),
+    KO("Spirula 베이스"), DE("Spirula mittel"),
+    FR("Spirula moyen"),  ES("Spirula medio"),
+    PT("Spirula médio"),  IT("Spirula medio"),
+    NL("Spirula middel"), RU("Spirula средняя"),
+    TR("Spirula orta"));
+
+SS_MSG(geom_model_spirula_b_blurb,
+    EN("156 MB, about 0.2 s an image. The default: reads fisheye and distorted "
+       "frames as they are; metric depth, and the sky as no ground truth."),
+    JA("156 MB、1 枚あたり約 0.2 秒。既定値です。魚眼や歪んだフレームをそのまま"
+       "読みます。深度は実寸で、空は「正解なし」になります。"),
+    ZH_HANS("156 MB，每张约 0.2 秒。默认项：直接读取鱼眼和畸变画面；深度为真实尺度，"
+            "天空写成“无真值”。"),
+    ZH_HANT("156 MB，每張約 0.2 秒。預設項：直接讀取魚眼和畸變畫面；深度為真實尺度，"
+            "天空寫成「無真值」。"),
+    KO("156 MB, 장당 약 0.2 초. 기본값입니다. 어안과 왜곡된 프레임을 그대로 "
+       "읽습니다. 깊이는 실측 단위이고 하늘은 정답 없음입니다."),
+    DE("156 MB, etwa 0,2 s je Bild. Die Vorgabe: liest Fischaugen- und verzeichnete "
+       "Bilder direkt; metrische Tiefe, der Himmel als fehlende Referenz."),
+    FR("156 Mo, environ 0,2 s par image. Le choix par défaut : lit les images "
+       "fisheye et déformées telles quelles ; profondeur métrique, ciel sans vérité."),
+    ES("156 MB, unos 0,2 s por imagen. La opción por defecto: lee cuadros de ojo de "
+       "pez y distorsionados tal cual; profundidad métrica y el cielo sin verdad."),
+    PT("156 MB, cerca de 0,2 s por imagem. A predefinição: lê quadros "
+       "olho-de-peixe e distorcidos como estão; profundidade métrica e o céu sem "
+       "verdade."),
+    IT("156 MB, circa 0,2 s per immagine. Il valore predefinito: legge fotogrammi "
+       "fisheye e distorti così come sono; profondità metrica, il cielo senza verità."),
+    NL("156 MB, ongeveer 0,2 s per beeld. De standaard: leest fisheye- en "
+       "vervormde beelden zoals ze zijn; metrische diepte, de lucht zonder referentie."),
+    RU("156 МБ, около 0,2 с на кадр. Значение по умолчанию: берёт «рыбий глаз» и "
+       "искажённые кадры как есть; метрическая глубина, небо без эталона."),
+    TR("156 MB, görüntü başına yaklaşık 0,2 sn. Varsayılan: balık gözü ve bozuk "
+       "kareleri olduğu gibi okur; metrik derinlik, gökyüzü referanssız."));
+
 SS_MSG(geom_model_moge_b,
     EN("MoGe-2 base"),
     JA("MoGe-2 ベース"), ZH_HANS("MoGe-2 中"), ZH_HANT("MoGe-2 中"),
@@ -11839,32 +12030,30 @@ SS_MSG(geom_model_moge_b,
     TR("MoGe-2 orta"));
 
 SS_MSG(geom_model_moge_b_blurb,
-    EN("419 MB, about 0.4 s an image. The default: metric depth, and the sky "
-       "written as no ground truth rather than as a wall."),
-    JA("419 MB、1 枚あたり約 0.4 秒。既定値です。深度は実寸で、空は壁ではなく"
-       "「正解なし」として書き出されます。"),
-    ZH_HANS("419 MB，每张约 0.4 秒。默认项：深度为真实尺度，天空写成“无真值”"
-            "而不是一堵墙。"),
-    ZH_HANT("419 MB，每張約 0.4 秒。預設項：深度為真實尺度，天空寫成「無真值」"
-            "而不是一堵牆。"),
-    KO("419 MB, 장당 약 0.4 초. 기본값입니다. 깊이는 실측 단위이고 하늘은 벽이 "
-       "아니라 정답 없음으로 기록됩니다."),
-    DE("419 MB, etwa 0,4 s je Bild. Die Vorgabe: metrische Tiefe, und der "
-       "Himmel wird als fehlende Referenz statt als Wand geschrieben."),
-    FR("419 Mo, environ 0,4 s par image. Le choix par défaut : profondeur "
-       "métrique, et le ciel écrit comme absence de vérité plutôt qu'en mur."),
-    ES("419 MB, unos 0,4 s por imagen. La opción por defecto: profundidad "
-       "métrica, y el cielo escrito como sin referencia en vez de como muro."),
-    PT("419 MB, cerca de 0,4 s por imagem. A predefinição: profundidade "
-       "métrica, e o céu escrito como sem referência em vez de como parede."),
-    IT("419 MB, circa 0,4 s per immagine. Il valore predefinito: profondità "
-       "metrica, e il cielo scritto come assenza di riferimento anziché muro."),
-    NL("419 MB, ongeveer 0,4 s per beeld. De standaard: metrische diepte, en "
-       "de lucht geschreven als ontbrekende referentie in plaats van als muur."),
-    RU("419 МБ, около 0,4 с на изображение. Значение по умолчанию: глубина в "
-       "метрах, а небо пишется как отсутствие эталона, а не как стена."),
-    TR("419 MB, görüntü başına yaklaşık 0,4 s. Varsayılan: metrik derinlik ve "
-       "gökyüzü duvar yerine referans yok olarak yazılır."));
+    EN("419 MB, about 0.4 s an image. Metric depth, and the sky written as no "
+       "ground truth rather than as a wall."),
+    JA("419 MB、1 枚あたり約 0.4 秒。深度は実寸で、空は壁ではなく「正解なし」"
+       "として書き出されます。"),
+    ZH_HANS("419 MB，每张约 0.4 秒。深度为真实尺度，天空写成“无真值”而不是一堵墙。"),
+    ZH_HANT("419 MB，每張約 0.4 秒。深度為真實尺度，天空寫成「無真值」而不是一堵牆。"),
+    KO("419 MB, 장당 약 0.4 초. 깊이는 실측 단위이고 하늘은 벽이 아니라 정답 "
+       "없음으로 기록됩니다."),
+    DE("419 MB, etwa 0,4 s je Bild. Metrische Tiefe, und der Himmel wird als "
+       "fehlende Referenz statt als Wand geschrieben."),
+    FR("419 Mo, environ 0,4 s par image. Profondeur métrique, et le ciel écrit "
+       "comme absence de vérité plutôt qu'en mur."),
+    ES("419 MB, unos 0,4 s por imagen. Profundidad métrica, y el cielo escrito "
+       "como sin referencia en vez de como muro."),
+    PT("419 MB, cerca de 0,4 s por imagem. Profundidade métrica, e o céu escrito "
+       "como sem referência em vez de como parede."),
+    IT("419 MB, circa 0,4 s per immagine. Profondità metrica, e il cielo scritto "
+       "come assenza di riferimento anziché muro."),
+    NL("419 MB, ongeveer 0,4 s per beeld. Metrische diepte, en de lucht "
+       "geschreven als ontbrekende referentie in plaats van als muur."),
+    RU("419 МБ, около 0,4 с на изображение. Глубина в метрах, а небо пишется как "
+       "отсутствие эталона, а не как стена."),
+    TR("419 MB, görüntü başına yaklaşık 0,4 s. Metrik derinlik ve gökyüzü duvar "
+       "yerine referans yok olarak yazılır."));
 
 SS_MSG(geom_model_moge_l,
     EN("MoGe-2 large"),
@@ -12360,19 +12549,49 @@ SS_MSG(geom_preview_from_dataset,
     TR("Çıktı klasöründeki yeniden kurmanın kameraları kullanılıyor. Görüntü: {0}"));
 
 SS_MSG(geom_preview_assumed_lens,
-    EN("Nothing is reconstructed yet, so this assumes the lens named on the screen ({0}) with no distortion. The run itself uses the reconstruction's own cameras."),
-    JA("まだ再構成が無いので、画面で指定したレンズ（{0}）を歪み無しと仮定しています。実行時は再構成結果のカメラを使います。"),
-    ZH_HANS("目前还没有重建结果，所以这里假定画面上选的镜头（{0}）且无畸变。正式运行时会使用重建结果自己的相机。"),
-    ZH_HANT("目前還沒有重建結果，所以這裡假定畫面上選的鏡頭（{0}）且無畸變。正式執行時會使用重建結果自己的相機。"),
-    KO("아직 재구성이 없어서 화면에서 고른 렌즈({0})를 왜곡 없이 가정합니다. 실제 실행은 재구성 결과의 카메라를 씁니다."),
-    DE("Ohne Rekonstruktion wird das gewählte Objektiv ({0}) ohne Verzeichnung angenommen. Der Lauf nutzt die rekonstruierten Kameras."),
-    FR("Rien n'est encore reconstruit : on suppose l'objectif indiqué à l'écran ({0}) sans distorsion. L'exécution, elle, utilise les caméras de la reconstruction."),
-    ES("Todavía no hay nada reconstruido, así que se supone el objetivo indicado en pantalla ({0}) sin distorsión. La ejecución usa las cámaras de la reconstrucción."),
-    PT("Ainda não há nada reconstruído, por isso assume-se a objetiva indicada no ecrã ({0}) sem distorção. A execução usa as câmaras da reconstrução."),
-    IT("Non c'è ancora nulla di ricostruito, quindi si assume l'obiettivo indicato a schermo ({0}) senza distorsione. L'esecuzione usa le fotocamere della ricostruzione."),
-    NL("Er is nog niets gereconstrueerd, dus dit veronderstelt de op het scherm genoemde lens ({0}) zonder vervorming. De run zelf gebruikt de camera's van de reconstructie."),
-    RU("Реконструкции ещё нет, поэтому берётся объектив, названный на экране ({0}), без дисторсии. Сам запуск использует камеры реконструкции."),
-    TR("Yeniden oluşturma henüz yoksa seçilen mercek ({0}) bozulmasız varsayılır. Asıl işlem yeniden oluşturulan kameraları kullanır."));
+    EN("Nothing is reconstructed yet, so this reads the frame as the lens on the screen describes it ({0}). The run itself uses the reconstruction's own cameras."),
+    JA("まだ再構成が無いので、画面で指定したレンズ（{0}）のとおりにフレームを読んでいます。実行時は再構成結果のカメラを使います。"),
+    ZH_HANS("目前还没有重建结果，所以这里按画面上设定的镜头（{0}）读取画面。正式运行时会使用重建结果自己的相机。"),
+    ZH_HANT("目前還沒有重建結果，所以這裡按畫面上設定的鏡頭（{0}）讀取畫面。正式執行時會使用重建結果自己的相機。"),
+    KO("아직 재구성이 없어서 화면에서 정한 렌즈({0})대로 프레임을 읽습니다. 실제 실행은 재구성 결과의 카메라를 씁니다."),
+    DE("Ohne Rekonstruktion wird das Bild so gelesen, wie das gewählte Objektiv ({0}) es beschreibt. Der Lauf nutzt die rekonstruierten Kameras."),
+    FR("Rien n'est encore reconstruit : l'image est lue comme l'objectif indiqué à l'écran ({0}) la décrit. L'exécution, elle, utilise les caméras de la reconstruction."),
+    ES("Todavía no hay nada reconstruido, así que la imagen se lee como la describe el objetivo indicado en pantalla ({0}). La ejecución usa las cámaras de la reconstrucción."),
+    PT("Ainda não há nada reconstruído, por isso a imagem é lida como a objetiva indicada no ecrã ({0}) a descreve. A execução usa as câmaras da reconstrução."),
+    IT("Non c'è ancora nulla di ricostruito, quindi l'immagine è letta come la descrive l'obiettivo indicato a schermo ({0}). L'esecuzione usa le fotocamere della ricostruzione."),
+    NL("Er is nog niets gereconstrueerd, dus het beeld wordt gelezen zoals de op het scherm genoemde lens ({0}) het beschrijft. De run zelf gebruikt de camera's van de reconstructie."),
+    RU("Реконструкции ещё нет, поэтому кадр читается так, как его описывает объектив, заданный на экране ({0}). Сам запуск использует камеры реконструкции."),
+    TR("Henüz yeniden oluşturma yok; kare, ekranda seçilen merceğin ({0}) tarif ettiği gibi okunuyor. Asıl işlem yeniden oluşturulan kameraları kullanır."));
+
+SS_MSG(geom_preview_guessed_lens,
+    EN("No reconstruction yet, so the focal length of the lens on the screen ({0}) is guessed; \"Starting intrinsics\" sets it. The run uses the reconstructed cameras."),
+    JA("まだ再構成が無いので、画面で指定したレンズ（{0}）の焦点距離を推測しています。「内部パラメータの初期値」で指定できます。実行時は再構成結果のカメラを使います。"),
+    ZH_HANS("目前还没有重建结果，所以这里推测画面上所选镜头（{0}）的焦距，可在“内参初值”中设定。正式运行时使用重建结果的相机。"),
+    ZH_HANT("目前還沒有重建結果，所以這裡推測畫面上所選鏡頭（{0}）的焦距，可在「內參初值」中設定。正式執行時使用重建結果的相機。"),
+    KO("아직 재구성이 없어서 화면에서 고른 렌즈({0})의 초점 거리를 추정합니다. ‘내부 파라미터 시작값’에서 정할 수 있습니다. 실제 실행은 재구성 결과의 카메라를 씁니다."),
+    DE("Ohne Rekonstruktion wird die Brennweite des gewählten Objektivs ({0}) geschätzt; „Start-Intrinsik“ legt sie fest. Der Lauf nutzt die rekonstruierten Kameras."),
+    FR("Rien n'est encore reconstruit : la focale de l'objectif indiqué ({0}) est estimée ; « Intrinsèques de départ » la fixe. L'exécution utilise les caméras reconstruites."),
+    ES("Aún no hay reconstrucción: se estima la focal del objetivo en pantalla ({0}); «Intrínsecos iniciales» la fija. La ejecución usa las cámaras reconstruidas."),
+    PT("Ainda sem reconstrução: estima-se a focal da objetiva no ecrã ({0}); “Intrínsecos iniciais” define-a. A execução usa as câmaras reconstruídas."),
+    IT("Ancora nessuna ricostruzione: si stima la focale dell'obiettivo a schermo ({0}); «Intrinseci iniziali» la fissa. L'esecuzione usa le fotocamere ricostruite."),
+    NL("Nog geen reconstructie: de brandpuntsafstand van de lens op het scherm ({0}) is geschat; ‘Begin-intrinsieken’ legt die vast. De run gebruikt de gereconstrueerde camera's."),
+    RU("Реконструкции ещё нет: фокусное расстояние объектива с экрана ({0}) оценено; его задают «Начальные внутренние параметры». Запуск использует камеры реконструкции."),
+    TR("Henüz yeniden oluşturma yok: ekrandaki merceğin ({0}) odak uzaklığı tahmin ediliyor; “Başlangıç iç parametreleri” bunu belirler. İşlem yeniden oluşturulan kameraları kullanır."));
+
+SS_MSG(geom_preview_native,
+    EN("This model reads the frame as the lens took it, so no lens has to be assumed."),
+    JA("このモデルはレンズが撮ったままのフレームを読むので、レンズを仮定する必要がありません。"),
+    ZH_HANS("这个模型直接读取镜头拍下的原始画面，因此无需假定镜头。"),
+    ZH_HANT("這個模型直接讀取鏡頭拍下的原始畫面，因此無需假定鏡頭。"),
+    KO("이 모델은 렌즈가 찍은 그대로의 프레임을 읽으므로 렌즈를 가정할 필요가 없습니다."),
+    DE("Dieses Modell liest das Bild so, wie das Objektiv es aufnahm; ein Objektiv muss nicht angenommen werden."),
+    FR("Ce modèle lit l'image telle que l'objectif l'a prise : aucun objectif n'est à supposer."),
+    ES("Este modelo lee la imagen tal como la tomó el objetivo, así que no hay que suponer ningún objetivo."),
+    PT("Este modelo lê a imagem tal como a objetiva a captou, por isso não é preciso assumir nenhuma objetiva."),
+    IT("Questo modello legge l'immagine come l'ha ripresa l'obiettivo, quindi non serve assumere alcun obiettivo."),
+    NL("Dit model leest het beeld zoals de lens het opnam, dus er hoeft geen lens te worden verondersteld."),
+    RU("Эта модель читает кадр таким, каким его снял объектив, поэтому объектив предполагать не нужно."),
+    TR("Bu model kareyi merceğin çektiği gibi okur, bu yüzden bir mercek varsaymak gerekmez."));
 
 SS_MSG(geom_preview_nothing,
     EN("no picture to work on"),
@@ -12714,6 +12933,49 @@ SS_MSG(model_birefnet_lite_blurb,
     RU("Меньший BiRefNet: вдвое быстрее, края чуть менее уверенные. 178 МБ, MIT."),
     TR("Küçük BiRefNet: iki kat hızlı, kenarları biraz daha az kesin. 178 MB, "
        "MIT."));
+
+SS_MSG(model_spirula_masks_label,
+    EN("Spirula masks (fixed classes)"),
+    JA("Spirula マスク（固定クラス）"),
+    ZH_HANS("Spirula 蒙版（固定类别）"),
+    ZH_HANT("Spirula 遮罩（固定類別）"),
+    KO("Spirula 마스크(고정 클래스)"),
+    DE("Spirula-Masken (feste Klassen)"),
+    FR("Masques Spirula (classes fixes)"),
+    ES("Máscaras Spirula (clases fijas)"),
+    PT("Máscaras Spirula (classes fixas)"),
+    IT("Maschere Spirula (classi fisse)"),
+    NL("Spirula-maskers (vaste klassen)"),
+    RU("Маски Spirula (фиксированные классы)"),
+    TR("Spirula maskeleri (sabit sınıflar)"));
+
+SS_MSG(model_spirula_masks_blurb,
+    EN("46 MB. Masks people, vehicles, animals, sky, water, glass, mirrors, screens "
+       "and what is outside the lens, each frame on its own; no clicks."),
+    JA("46 MB。人、乗り物、動物、空、水、ガラス、鏡、画面、レンズの外を"
+       "フレームごとに単独でマスクします。クリックは使いません。"),
+    ZH_HANS("46 MB。遮出人、车辆、动物、天空、水、玻璃、镜子、屏幕和镜头以外，"
+            "逐帧独立处理；不用点击。"),
+    ZH_HANT("46 MB。遮出人、車輛、動物、天空、水、玻璃、鏡子、螢幕和鏡頭以外，"
+            "逐幀獨立處理；不用點擊。"),
+    KO("46 MB. 사람, 차량, 동물, 하늘, 물, 유리, 거울, 화면, 렌즈 바깥을 "
+       "프레임마다 따로 마스크합니다. 클릭은 쓰지 않습니다."),
+    DE("46 MB. Maskiert Menschen, Fahrzeuge, Tiere, Himmel, Wasser, Glas, Spiegel, "
+       "Bildschirme und das außerhalb der Linse, jedes Bild für sich; ohne Klicks."),
+    FR("46 Mo. Masque personnes, véhicules, animaux, ciel, eau, verre, miroirs, "
+       "écrans et le hors-objectif, image par image ; sans clics."),
+    ES("46 MB. Enmascara personas, vehículos, animales, cielo, agua, cristal, espejos, "
+       "pantallas y lo que queda fuera de la lente, cuadro a cuadro; sin clics."),
+    PT("46 MB. Mascara pessoas, veículos, animais, céu, água, vidro, espelhos, ecrãs "
+       "e o que fica fora da lente, quadro a quadro; sem cliques."),
+    IT("46 MB. Maschera persone, veicoli, animali, cielo, acqua, vetro, specchi, schermi "
+       "e ciò che è fuori dall’obiettivo, fotogramma per fotogramma; senza clic."),
+    NL("46 MB. Maskeert mensen, voertuigen, dieren, lucht, water, glas, spiegels, "
+       "schermen en wat buiten de lens valt, elk beeld apart; zonder klikken."),
+    RU("46 МБ. Маскирует людей, транспорт, животных, небо, воду, стекло, зеркала, "
+       "экраны и то, что за краем объектива, каждый кадр отдельно; без кликов."),
+    TR("46 MB. İnsanları, araçları, hayvanları, gökyüzünü, suyu, camı, aynaları, "
+       "ekranları ve lensin dışını, her kareyi ayrı maskeler; tıklama yok."));
 
 SS_MSG(mask_subject_note,
     EN("This model finds the main subject of each frame by itself: no prompt and no "
